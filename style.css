@@ -104,7 +104,7 @@ p{margin:0 0 1em}
 .section-sub{color:var(--muted);font-size:1.08rem;margin:0}
 
 /* ---------- services ---------- */
-.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .service{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px 28px;display:flex;flex-direction:column;position:relative;transition:box-shadow .2s,border-color .2s}
 .service:hover{box-shadow:var(--shadow)}
 .service.featured{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
@@ -129,6 +129,13 @@ p{margin:0 0 1em}
 .class-info .meta > span{display:inline-flex;align-items:center;gap:7px}
 .class-info .meta svg{width:16px;height:16px;flex:none;color:var(--red)}
 .class-info .meta a{color:inherit}
+.spots{color:var(--ink)!important;font-weight:600}
+.spots svg{color:var(--gold)!important}
+.spots.low{color:var(--red)!important}
+.spots.low svg{color:var(--red)!important}
+.spots.full{color:var(--muted)!important}
+.class-card.is-full{opacity:.72}
+.class-card.is-full:hover{box-shadow:none;border-color:var(--line)}
 .class-info .note{margin:.5em 0 0;font-size:.92rem;font-weight:600;color:var(--ink)}
 .class-side{display:flex;align-items:center;gap:22px}
 .class-side .price{font-family:var(--font-display);font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}

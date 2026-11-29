@@ -52,7 +52,7 @@
         <span data-text="heroLine1">Find your direction.</span>
         <em data-text="heroLine2">Move with purpose.</em>
       </h1>
-      <p class="hero-lead" data-text="heroLead">Danitra Clup helps people see the patterns that shape their choices, gain clarity on what matters, and take the next step with confidence.</p>
+      <p class="hero-lead" data-text="heroLead">I help people see the patterns that shape their choices, gain clarity on what matters, and take the next step with confidence.</p>
       <div class="hero-actions">
         <a href="#classes" class="btn btn-red">View Upcoming Classes</a>
         <a href="#private" class="btn btn-ghost">Request a Consultation</a>
@@ -105,9 +105,9 @@
 <section id="services" class="section">
   <div class="wrap">
     <header class="section-head">
-      <p class="eyebrow">Work with Danitra</p>
-      <h2>Three ways to begin</h2>
-      <p class="section-sub">Start in a group, go deeper in a class, or work one-on-one. Every option is built on real talk and real tools.</p>
+      <p class="eyebrow">Work with me</p>
+      <h2 id="servicesCount">Ways to begin</h2>
+      <p class="section-sub">Start in a group, go deeper in a class, or work with me one-on-one. Everything I offer is built on real talk and real tools.</p>
     </header>
     <div class="service-grid" id="serviceGrid"><!-- filled by script.js --></div>
   </div>
@@ -117,9 +117,9 @@
 <section id="classes" class="section section-tint">
   <div class="wrap">
     <header class="section-head">
-      <p class="eyebrow">Come sit with Danitra</p>
+      <p class="eyebrow">Come sit with me</p>
       <h2>Upcoming classes</h2>
-      <p class="section-sub">Reserve your seat below. You'll receive a confirmation email right away, then complete payment through Square's secure checkout.</p>
+      <p class="section-sub">Reserve your seat below. You'll get a confirmation email from me right away, then complete payment through Square's secure checkout. Spots are limited, so book early.</p>
     </header>
     <div class="class-list" id="classList"><!-- filled by script.js --></div>
   </div>
@@ -130,21 +130,21 @@
   <div class="wrap split">
     <div class="split-copy">
       <p class="eyebrow">One-on-one</p>
-      <h2>Private Navigation</h2>
-      <p class="price-line"><strong id="privatePrice">$2,000</strong> <span>Tailored coaching for personal growth</span></p>
-      <p>Private Navigation is focused, personal work on your life, your goals, and your next step. Every private client begins with a complimentary consultation so we can be sure it's the right fit.</p>
+      <h2 id="privateName">Private Navigation</h2>
+      <p class="price-line"><strong id="privatePrice">$2,000</strong> <span id="privateTagline">Tailored coaching for personal growth</span></p>
+      <p>When we work one-on-one, we focus on your life, your goals, and your next step. Every private client begins with a complimentary consultation, so we can both be sure it's the right fit.</p>
       <ol class="how-steps">
         <li><strong>Request a consultation.</strong> Fill out the short form. No payment is needed.</li>
-        <li><strong>Danitra reaches out.</strong> She'll contact you by phone or email to set a day and time.</li>
+        <li><strong>I'll reach out.</strong> I'll contact you by phone or email to set a day and time.</li>
         <li><strong>Begin your work.</strong> If it's a fit, you'll receive everything you need to get started.</li>
       </ol>
-      <p class="small-print">Already completed your consultation?
-        <a id="privatePayLink" href="#" target="_blank" rel="noopener">Pay for Private Navigation through Square</a></p>
+      <p class="small-print" id="privatePay"></p>
     </div>
 
     <form class="card form" id="consultForm" data-kind="consultation" novalidate>
       <h3>Request a consultation</h3>
-      <p class="form-note">Complimentary. Danitra will contact you to schedule.</p>
+      <p class="form-note">Complimentary. I'll contact you to schedule.</p>
+      <label for="c-service" id="c-service-wrap" hidden>I'm interested in<select id="c-service" name="serviceId"></select></label>
       <div class="field-row">
         <label for="c-name">Full name<input id="c-name" name="name" required autocomplete="name"></label>
         <label for="c-phone">Phone<input id="c-phone" name="phone" type="tel" required autocomplete="tel"></label>
@@ -194,7 +194,7 @@
   <div class="wrap split">
     <div class="split-copy">
       <p class="eyebrow light">Speaking &amp; collaborations</p>
-      <h2>Invite Danitra to speak</h2>
+      <h2>Invite me to speak</h2>
       <p data-text="speakingIntro">Keynotes, panels, workshops, beauty schools, community events, and business collaborations — programs, training, and customized experiences.</p>
       <ul class="offer-list">
         <li>Keynotes &amp; panels</li>
@@ -270,8 +270,8 @@
         <label for="b-email">Email<input id="b-email" name="email" type="email" required autocomplete="email"></label>
         <label for="b-phone">Phone<input id="b-phone" name="phone" type="tel" required autocomplete="tel"></label>
       </div>
-      <label class="guest-field" for="b-guest">Guest name <span class="opt">Optional, one ticket covers you and a guest</span><input id="b-guest" name="guest_name"></label>
-      <label for="b-msg">Anything Danitra should know? <span class="opt">Optional</span><textarea id="b-msg" name="message" rows="3"></textarea></label>
+      <label class="guest-field" for="b-guest">Guest name <span class="opt">Optional</span><input id="b-guest" name="guest_name"></label>
+      <label for="b-msg">Anything I should know? <span class="opt">Optional</span><textarea id="b-msg" name="message" rows="3"></textarea></label>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-red btn-block" type="submit">Reserve My Seat</button>
       <p class="form-status" role="status" aria-live="polite"></p>
@@ -280,10 +280,12 @@
   <div id="bookDoneView" hidden>
     <div class="done-check" aria-hidden="true">✓</div>
     <h3>You're on the list</h3>
-    <p>A confirmation email is on its way to <strong id="doneEmail"></strong>, and Danitra has been notified.</p>
-    <p><strong>One last step:</strong> complete your payment to hold your seat.</p>
-    <a id="donePay" class="btn btn-red btn-block" href="#" target="_blank" rel="noopener">Pay Securely with Square</a>
-    <p class="small-print center">Opens Square's secure checkout in a new tab.</p>
+    <p>Thank you! A confirmation email is on its way to <strong id="doneEmail"></strong>. I can't wait to see you.</p>
+    <div id="donePayWrap">
+      <p><strong>One last step:</strong> complete your payment to hold your seat.</p>
+      <a id="donePay" class="btn btn-red btn-block" href="#" target="_blank" rel="noopener">Pay Securely with Square</a>
+      <p class="small-print center">Opens Square's secure checkout in a new tab.</p>
+    </div>
   </div>
 </dialog>
 

@@ -166,7 +166,7 @@
 
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="classes" aria-selected="true">Classes</button>
-    <button class="tab" role="tab" data-tab="services" aria-selected="false">Services &amp; Prices</button>
+    <button class="tab" role="tab" data-tab="services" aria-selected="false">Services &amp; Products</button>
     <button class="tab" role="tab" data-tab="contact" aria-selected="false">Contact &amp; Email</button>
     <button class="tab" role="tab" data-tab="text" aria-selected="false">Page Text</button>
     <button class="tab" role="tab" data-tab="photos" aria-selected="false">Photos</button>
@@ -188,7 +188,24 @@
     </section>
 
     <!-- SERVICES -->
-    <section data-panel="services" class="hidden"><div id="serviceList"></div></section>
+    <section data-panel="services" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Services &amp; Products</h2><p class="muted small">Everything you offer, in the order it shows on your website. Each one can have its own Square payment link.</p></div>
+          <button class="btn btn-yellow" type="button" id="addService">+ Add a Service or Product</button>
+        </div>
+        <details class="help" style="margin:0">
+          <summary>How do I get a Square payment link?</summary>
+          <ol>
+            <li>Sign in at <a href="https://squareup.com/dashboard" target="_blank" rel="noopener">squareup.com/dashboard</a>.</li>
+            <li>Go to <b>Payments → Payment links</b> (or <b>Online → Payment links</b>) and click <b>Create link</b>.</li>
+            <li>Choose <b>Collect a payment</b> (or <b>Sell an item</b>), type the name and price, and click <b>Create link</b>.</li>
+            <li>Click <b>Copy link</b> and paste it into the <b>Square payment link</b> box here.</li>
+          </ol>
+        </details>
+      </div>
+      <div id="serviceList"></div>
+    </section>
 
     <!-- CONTACT -->
     <section data-panel="contact" class="hidden">
@@ -198,7 +215,17 @@
           <span class="hint">Every booking, consultation request and inquiry is sent here. Clients get an automatic confirmation.</span>
           <input type="email" data-bind="site.ownerEmail">
         </label>
-        <p class="small muted" style="margin-top:-4px">If you change this email, make one test booking afterward. FormSubmit will email the new address an <b>Activate</b> button that you click once.</p>
+        <p class="small muted" style="margin-top:-4px">Booking notifications go to this address.</p>
+      </div>
+      <div class="panel">
+        <h2>Booking System (Google Sheet)</h2>
+        <p class="small muted">Saves every booking to your Google Sheet, counts spots so customers see how many are left, and sends emails from your Gmail.</p>
+        <label class="f">Booking system web address
+          <span class="hint">Starts with https://script.google.com/macros/s/ … ends with /exec</span>
+          <input type="url" data-bind="site.bookingApi" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false">
+        </label>
+        <button class="btn btn-ghost btn-sm" type="button" id="testApi">Test Connection</button>
+        <span class="small" id="apiStatus" style="margin-left:8px"></span>
       </div>
       <div class="panel">
         <h2>Contact Info on the Website</h2>
@@ -412,6 +439,7 @@
     $("#loginView").classList.add("hidden");
     $("#appView").classList.remove("hidden");
     renderAll();
+    loadBooked().then((ok) => { if (ok) renderClasses(); });
   }
 
   function renderAll() {
@@ -455,7 +483,7 @@
   const joinTime = (a, b) => [to12(a), to12(b)].filter(Boolean).join(" – ");
 
   function serviceOptions(sel) {
-    return Object.entries(data.services).filter(([k]) => k !== "private")
+    return Object.entries(data.services).filter(([k, s]) => kindOf(k, s) === "class")
       .map(([k, s]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(s.name)} (${esc(s.price)})</option>`).join("");
   }
 
@@ -482,7 +510,11 @@
         <label class="f">Location name <input data-k="location" value="${esc(c.location)}" placeholder="e.g. SalonCentric Pineville"></label>
         <label class="f">Street address <span class="hint">Optional — adds a map link</span><input data-k="address" value="${esc(c.address)}"></label>
       </div>
-      <label class="f">Note <span class="hint">Optional, e.g. “Limited to 12 seats”</span><input data-k="note" value="${esc(c.note)}"></label>
+      <div class="grid2">
+        <label class="f">Spot limit <span class="hint">Leave empty for no limit</span><input type="number" min="1" step="1" data-k="capacity" value="${esc(c.capacity ?? "")}" placeholder="e.g. 12"></label>
+        <label class="f">Note <span class="hint">Optional, e.g. “Bring a friend”</span><input data-k="note" value="${esc(c.note)}"></label>
+      </div>
+      ${bookedLine(c)}
     </div>`;
   }
 
@@ -497,6 +529,21 @@
     $("#pastWrap").classList.toggle("hidden", !past.length);
     $("#pastSummary").textContent = `Past classes (${past.length}) — hidden from the website`;
     $("#pastList").innerHTML = past.map(({ c, i }) => classCard(c, i)).join("");
+  }
+
+  function kindOf(k, s) { return (s && s.kind) || (k === "private" ? "consultation" : "class"); }
+  let bookedCounts = null;
+  function bookedLine(c) {
+    if (!bookedCounts) return "";
+    const n = bookedCounts[c.id] || 0, cap = parseInt(c.capacity, 10) || 0;
+    const txt = cap ? `${n} of ${cap} spots booked${n >= cap ? " · sold out" : ""}` : `${n} booked`;
+    return `<p class="small" style="margin:0 0 10px;font-weight:700;color:${cap && n >= cap ? "var(--red)" : "var(--ok)"}">${txt}</p>`;
+  }
+  async function loadBooked() {
+    const api = String(data.site.bookingApi || "").trim(); if (!api) { bookedCounts = null; return false; }
+    try { const out = await fetch(api + (api.includes("?") ? "&" : "?") + "t=" + Date.now()).then((r) => r.json()); if (out.ok) { bookedCounts = out.booked || {}; return true; } }
+    catch (e) { console.warn(e); }
+    return false;
   }
 
   function makeId(c) {
@@ -537,7 +584,9 @@
 
   $("#addClass").addEventListener("click", () => {
     const last = data.classes[data.classes.length - 1] || {};
-    const c = { id: "", service: last.service || "energetic", date: "", time: last.time || "", location: last.location || "", address: last.address || "", note: "" };
+    const firstClass = Object.entries(data.services).find(([k, s]) => kindOf(k, s) === "class");
+    if (!firstClass) { toast("First add a service with type “Class with dates” on the Services & Products tab.", true); return; }
+    const c = { id: "", service: (data.services[last.service] && kindOf(last.service, data.services[last.service]) === "class") ? last.service : firstClass[0], date: "", time: last.time || "", location: last.location || "", address: last.address || "", note: "", capacity: last.capacity || "" };
     c.id = makeId(c) + "-" + Date.now().toString(36).slice(-4);
     data.classes.push(c);
     renderClasses(); updateDirty();
@@ -545,23 +594,93 @@
     el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.querySelector('input[type=date]')?.focus();
   });
 
-  /* ---------- services ---------- */
+  /* ---------- services & products ---------- */
+  const KINDS = [
+    ["class", "Class with dates (people book a date, then pay)"],
+    ["product", "Product or service (people pay right away)"],
+    ["consultation", "By consultation (people request a call first)"],
+  ];
   function renderServices() {
-    $("#serviceList").innerHTML = Object.entries(data.services).map(([k, s]) => `
-      <div class="panel">
-        <div class="panel-head"><h2>${esc(s.name)}</h2>
-          <a class="btn btn-ghost btn-sm" href="${esc(s.squareLink)}" target="_blank" rel="noopener">Test Square link ↗</a></div>
+    const entries = Object.entries(data.services);
+    $("#serviceList").innerHTML = entries.map(([k, s], idx) => {
+      const kind = kindOf(k, s);
+      const used = data.classes.filter((c) => c.service === k).length;
+      return `
+      <div class="panel svc" data-svc="${esc(k)}">
+        <div class="panel-head">
+          <h2>${esc(s.name || "New service")}</h2>
+          <div class="cls-btns">
+            <button class="btn btn-ghost btn-sm" type="button" data-svc-act="up" ${idx === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-svc-act="down" ${idx === entries.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+            ${s.squareLink ? `<a class="btn btn-ghost btn-sm" href="${esc(s.squareLink)}" target="_blank" rel="noopener">Test Square link ↗</a>` : ""}
+            <button class="btn btn-danger btn-sm" type="button" data-svc-act="del">Delete</button>
+          </div>
+        </div>
+        <label class="f">Type
+          <select data-svc-kind>${KINDS.map(([v, t]) => `<option value="${v}"${v === kind ? " selected" : ""}>${t}</option>`).join("")}</select>
+          ${kind === "class" ? `<span class="hint">${used ? `${used} class date${used === 1 ? "" : "s"} use this. Add dates on the Classes tab.` : "Add dates for it on the Classes tab."}</span>` : ""}
+        </label>
         <div class="grid2">
           <label class="f">Name <input data-bind="services.${k}.name"></label>
           <label class="f">Short tagline <input data-bind="services.${k}.tagline"></label>
-          <label class="f">Price <span class="hint">Shown on the site — also update the price in Square</span><input data-bind="services.${k}.price"></label>
-          <label class="f">Length <input data-bind="services.${k}.length"></label>
+          <label class="f">Price <span class="hint">Shown on the site. Keep it the same as in Square.</span><input data-bind="services.${k}.price" placeholder="$75"></label>
+          <label class="f">Length or format <input data-bind="services.${k}.length" placeholder="e.g. 2 hours, Digital download"></label>
         </div>
         <label class="f">Description <textarea rows="4" data-bind="services.${k}.description"></textarea></label>
-        <label class="f">Square payment link <span class="hint">From Square → Payment Links → copy link</span><input type="url" data-bind="services.${k}.squareLink"></label>
-      </div>`).join("");
+        <div class="grid2">
+          <label class="f">Square payment link <span class="hint">${kind === "consultation" ? "Optional. Shown to clients after their consultation." : "Where customers pay"}</span><input type="url" data-bind="services.${k}.squareLink" placeholder="https://square.link/u/…"></label>
+          <label class="f">Label on the card <span class="hint">Optional, e.g. “Most popular” or “New”</span><input data-bind="services.${k}.badge"></label>
+        </div>
+      </div>`;
+    }).join("");
     renderBinds();
   }
+
+  function reorderServices(keys) {
+    const next = {}; keys.forEach((k) => (next[k] = data.services[k])); data.services = next;
+  }
+
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-svc-kind]"); if (!sel) return;
+    const k = sel.closest("[data-svc]").dataset.svc;
+    const used = data.classes.filter((c) => c.service === k).length;
+    if (sel.value !== "class" && used) {
+      toast(`${data.services[k].name} has ${used} class date${used === 1 ? "" : "s"}. Delete those on the Classes tab first.`, true);
+      sel.value = "class"; return;
+    }
+    data.services[k].kind = sel.value;
+    renderServices(); renderClasses(); updateDirty();
+  });
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-svc-act]"); if (!b) return;
+    const k = b.closest("[data-svc]").dataset.svc, keys = Object.keys(data.services), i = keys.indexOf(k);
+    if (b.dataset.svcAct === "up" && i > 0) { [keys[i - 1], keys[i]] = [keys[i], keys[i - 1]]; reorderServices(keys); }
+    else if (b.dataset.svcAct === "down" && i < keys.length - 1) { [keys[i + 1], keys[i]] = [keys[i], keys[i + 1]]; reorderServices(keys); }
+    else if (b.dataset.svcAct === "del") {
+      const used = data.classes.filter((c) => c.service === k).length;
+      if (used) { await ask(`${data.services[k].name} has ${used} class date${used === 1 ? "" : "s"} on the Classes tab. Delete those first, then delete this.`, { cancel: "" }); return; }
+      if (!(await ask(`Delete ${data.services[k].name || "this service"} from your website?`, { ok: "Delete" }))) return;
+      delete data.services[k];
+    }
+    renderServices(); renderClasses(); updateDirty();
+  });
+
+  $("#addService").addEventListener("click", () => {
+    let k = "service-" + Date.now().toString(36);
+    data.services[k] = { kind: "class", name: "New service", tagline: "", price: "", length: "", description: "", squareLink: "", badge: "" };
+    renderServices(); renderClasses(); updateDirty();
+    const el = $(`[data-svc="${k}"]`); el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const name = el?.querySelector(`[data-bind="services.${k}.name"]`); if (name) { name.focus(); name.select(); }
+  });
+
+  $("#testApi").addEventListener("click", async () => {
+    const st = $("#apiStatus"); st.textContent = "Checking…"; st.style.color = "";
+    const ok = await loadBooked();
+    st.textContent = ok ? "Connected ✓ Spots are counting." : "Couldn't connect. Check the address (it should end in /exec).";
+    st.style.color = ok ? "var(--ok)" : "var(--red)";
+    renderClasses();
+  });
 
   /* ---------- photos ---------- */
   function renderPhotos() {
@@ -607,7 +726,18 @@
       if (!c.time) problems.push(`The class on ${pretty(c.date)} is missing its time.`);
       if (!c.location) problems.push(`The class on ${pretty(c.date)} is missing its location.`);
     });
-    Object.values(data.services).forEach((s) => { if (!/^https:\/\//.test(s.squareLink || "")) problems.push(`${s.name}: the Square link should start with https://`); });
+    Object.entries(data.services).forEach(([k, s]) => {
+      if (!String(s.name || "").trim()) problems.push("A service or product is missing its name.");
+      const kind = kindOf(k, s);
+      if (kind !== "consultation" && !s.squareLink) problems.push(`${s.name || "A service"}: add its Square payment link.`);
+      if (s.squareLink && !/^https:\/\//.test(s.squareLink)) problems.push(`${s.name}: the Square link should start with https://`);
+    });
+    data.classes.forEach((c) => {
+      const s = data.services[c.service];
+      if (!s || kindOf(c.service, s) !== "class") problems.push(`The class on ${pretty(c.date)} needs a class type.`);
+      if (c.capacity !== "" && c.capacity != null && !(parseInt(c.capacity, 10) > 0)) problems.push(`The class on ${pretty(c.date)}: the spot limit should be a number like 12, or empty.`);
+    });
+    if (data.site.bookingApi && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(String(data.site.bookingApi).trim())) problems.push("The booking system address should start with https://script.google.com/ and end with /exec.");
     if (data.site.ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.site.ownerEmail)) problems.push("The booking email doesn't look like an email address.");
     return problems;
   }
