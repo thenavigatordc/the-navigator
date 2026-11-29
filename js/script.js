@@ -17,8 +17,9 @@
   }
   const SITE = DATA.site || {}, SERVICES = DATA.services || {}, CLASSES = DATA.classes || [], TEXT = DATA.text || {}, PHOTOS = DATA.photos || {};
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + encodeURIComponent(SITE.ownerEmail);
-  const emailIsSet = /@/.test(SITE.ownerEmail) && !/example\.com$/i.test(SITE.ownerEmail);
+  const OWNER_EMAIL = String(SITE.ownerEmail || "").trim().toLowerCase();
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + encodeURIComponent(OWNER_EMAIL);
+  const emailIsSet = /@/.test(OWNER_EMAIL) && !/example\.com$/i.test(OWNER_EMAIL);
 
   /* ---------- dates ---------- */
   function parseDate(str) {
@@ -100,7 +101,7 @@
   /* ---------- contact list ---------- */
   function renderContact() {
     const items = [];
-    if (emailIsSet) items.push(`<li><span>Email</span><a href="mailto:${esc(SITE.ownerEmail)}">${esc(SITE.ownerEmail)}</a></li>`);
+    if (emailIsSet) items.push(`<li><span>Email</span><a href="mailto:${esc(OWNER_EMAIL)}">${esc(OWNER_EMAIL)}</a></li>`);
     if (SITE.phone) items.push(`<li><span>Phone</span><a href="tel:${esc(SITE.phone.replace(/[^\d+]/g, ""))}">${esc(SITE.phone)}</a></li>`);
     if (SITE.instagram) items.push(`<li><span>Instagram</span><a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Follow on Instagram</a></li>`);
     if (SITE.facebook) items.push(`<li><span>Facebook</span><a href="${esc(SITE.facebook)}" target="_blank" rel="noopener">Follow on Facebook</a></li>`);
@@ -226,8 +227,17 @@
     } catch (err) {
       console.error("Form error:", err);
       setStatus(form, "", "err");
-      $(".form-status", form).innerHTML =
-        `Sorry — that didn't go through. Please try again, or email <a href="mailto:${esc(SITE.ownerEmail)}?subject=${encodeURIComponent(payload._subject)}">${esc(SITE.ownerEmail)}</a>.`;
+      const msg = String(err.message || "");
+      const mail = `<a href="mailto:${esc(OWNER_EMAIL)}?subject=${encodeURIComponent(payload._subject)}">${esc(OWNER_EMAIL)}</a>`;
+      if (/activat/i.test(msg)) {
+        // First-time setup: FormSubmit emailed the owner an "Activate Form" link.
+        $(".form-status", form).innerHTML =
+          `This booking form is almost ready. The site owner needs to click <strong>Activate Form</strong> in the email from FormSubmit sent to ${esc(OWNER_EMAIL)} (check spam). Until then, please email ${mail}.`;
+      } else {
+        $(".form-status", form).innerHTML =
+          `Sorry — that didn't go through. Please try again, or email ${mail}.` +
+          (msg ? `<br><small style="font-weight:400;opacity:.75">Details: ${esc(msg)}</small>` : "");
+      }
     } finally {
       btn.disabled = false; btn.textContent = label;
     }
