@@ -59,10 +59,12 @@
     if (!cap || !booked) return null;
     return Math.max(0, cap - (booked[c.id] || 0));
   }
+  const showsCount = (c) => c.showSpots !== false;
   function spotsBadge(c) {
     const cap = capacityOf(c);
     if (!cap) return "";
     const left = spotsLeft(c);
+    if (!showsCount(c)) return left === 0 ? `<span class="spots full">${icon.seat}Sold out</span>` : "";
     if (left === null) return `<span class="spots">${icon.seat}Limited to ${cap} spots</span>`;
     if (left === 0) return `<span class="spots full">${icon.seat}Sold out</span>`;
     if (left <= 3) return `<span class="spots low">${icon.seat}Only ${left} ${left === 1 ? "spot" : "spots"} left</span>`;
@@ -164,7 +166,7 @@
     $("#nextName").textContent = SERVICES[c.service].name;
     const left = spotsLeft(c);
     $("#nextWhen").textContent = `${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${c.location}` +
-      (left !== null && left <= 5 ? ` · ${left} ${left === 1 ? "spot" : "spots"} left` : "");
+      (showsCount(c) && left !== null && left <= 5 ? ` · ${left} ${left === 1 ? "spot" : "spots"} left` : "");
     a.href = "#book-" + c.id; a.hidden = false;
   }
 
@@ -205,7 +207,7 @@
     const d = parseDate(c.date);
     const left = spotsLeft(c);
     $("#bookTitle").textContent = s.name;
-    $("#bookMeta").textContent = `${fmtLong(d)} · ${c.time} · ${c.location} · ${s.price}` + (left !== null ? ` · ${left} ${left === 1 ? "spot" : "spots"} left` : "");
+    $("#bookMeta").textContent = `${fmtLong(d)} · ${c.time} · ${c.location} · ${s.price}` + (showsCount(c) && left !== null ? ` · ${left} ${left === 1 ? "spot" : "spots"} left` : "");
     bookForm.reset();
     setStatus(bookForm, "");
     const fullNow = left === 0;
