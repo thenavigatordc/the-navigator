@@ -78,6 +78,13 @@
     .cls-title{font-family:var(--head);text-transform:uppercase;font-size:1.15rem}
     .cls-title small{display:block;font-family:var(--body);text-transform:none;color:var(--soft);font-size:.9rem}
     .cls-btns{display:flex;gap:6px}
+    .spots-box{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+    .spots-box:empty{display:none}
+    .pill{display:inline-block;padding:.25em .75em;border-radius:999px;font-size:.85rem;font-weight:700;background:#f0eeec;color:var(--ink)}
+    .pill-green{background:#D9F2E3;color:#1E6B3A}
+    .pill-yellow{background:#FFF4CC;color:#7A5B00}
+    .pill-red{background:#F8D7DA;color:var(--red)}
+    .pill-muted{background:#f5f4f1;color:var(--soft);font-weight:600}
     details.past{margin-top:18px}
     details.past summary{cursor:pointer;font-weight:700;color:var(--soft)}
     .empty{padding:24px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--soft)}
@@ -179,7 +186,7 @@
     <section data-panel="classes">
       <div class="panel">
         <div class="panel-head">
-          <div><h2>Upcoming Classes</h2><p class="muted small">Past classes hide from the website automatically.</p></div>
+          <div><h2>Upcoming Classes</h2><p class="muted small">Past classes hide from the website automatically. Booked counts and spots left update live from your bookings.</p></div>
           <button class="btn btn-yellow" type="button" id="addClass">+ Add a Class</button>
         </div>
         <div id="classList"></div>
@@ -511,10 +518,13 @@
         <label class="f">Street address <span class="hint">Optional — adds a map link</span><input data-k="address" value="${esc(c.address)}"></label>
       </div>
       <div class="grid2">
-        <label class="f">Spot limit <span class="hint">Leave empty for no limit</span><input type="number" min="1" step="1" data-k="capacity" value="${esc(c.capacity ?? "")}" placeholder="e.g. 12"></label>
+        <div>
+          <label class="f">Spot limit <span class="hint">Leave empty for no limit</span><input type="number" min="1" step="1" data-k="capacity" value="${esc(c.capacity ?? "")}" placeholder="e.g. 12"></label>
+          <label class="check" style="margin-top:-4px"><input type="checkbox" data-k="showSpots" ${c.showSpots === false ? "" : "checked"}> Show spots left on the website</label>
+        </div>
         <label class="f">Note <span class="hint">Optional, e.g. “Bring a friend”</span><input data-k="note" value="${esc(c.note)}"></label>
       </div>
-      ${bookedLine(c)}
+      <div class="spots-box" data-spots>${bookedLine(c)}</div>
     </div>`;
   }
 
@@ -534,10 +544,21 @@
   function kindOf(k, s) { return (s && s.kind) || (k === "private" ? "consultation" : "class"); }
   let bookedCounts = null;
   function bookedLine(c) {
-    if (!bookedCounts) return "";
-    const n = bookedCounts[c.id] || 0, cap = parseInt(c.capacity, 10) || 0;
-    const txt = cap ? `${n} of ${cap} spots booked${n >= cap ? " · sold out" : ""}` : `${n} booked`;
-    return `<p class="small" style="margin:0 0 10px;font-weight:700;color:${cap && n >= cap ? "var(--red)" : "var(--ok)"}">${txt}</p>`;
+    const cap = parseInt(c.capacity, 10) || 0;
+    const hidden = c.showSpots === false;
+    if (!bookedCounts) {
+      if (!data.site.bookingApi) return "";
+      return `<span class="pill pill-muted">Checking bookings…</span>`;
+    }
+    const n = bookedCounts[c.id] || 0;
+    const left = cap ? Math.max(0, cap - n) : null;
+    let pills = `<span class="pill">${n} booked</span>`;
+    if (cap) pills += left === 0
+      ? `<span class="pill pill-red">Sold out</span>`
+      : `<span class="pill ${left <= 3 ? "pill-yellow" : "pill-green"}">${left} of ${cap} spots left</span>`;
+    else pills += `<span class="pill pill-muted">No limit</span>`;
+    if (cap) pills += `<span class="pill pill-muted">${hidden ? "Count hidden from customers" : "Customers see spots left"}</span>`;
+    return pills;
   }
   async function loadBooked() {
     const api = String(data.site.bookingApi || "").trim(); if (!api) { bookedCounts = null; return false; }
@@ -559,7 +580,9 @@
     if (k === "start" || k === "end") {
       const ins = card.querySelectorAll('input[type=time]');
       c.time = joinTime(ins[0].value, ins[1].value);
-    } else c[k] = e.target.value;
+    } else if (e.target.type === "checkbox") c[k] = e.target.checked;
+    else c[k] = e.target.value;
+    if (k === "capacity" || k === "showSpots") { const box = card.querySelector("[data-spots]"); if (box) box.innerHTML = bookedLine(c); }
     // refresh title line without re-rendering (keeps cursor)
     const svc = data.services[c.service] || {};
     card.querySelector(".cls-title").innerHTML = `${esc(svc.name || "Class")}<small>${esc(pretty(c.date))}${c.time ? " · " + esc(c.time) : ""}</small>`;
@@ -586,7 +609,7 @@
     const last = data.classes[data.classes.length - 1] || {};
     const firstClass = Object.entries(data.services).find(([k, s]) => kindOf(k, s) === "class");
     if (!firstClass) { toast("First add a service with type “Class with dates” on the Services & Products tab.", true); return; }
-    const c = { id: "", service: (data.services[last.service] && kindOf(last.service, data.services[last.service]) === "class") ? last.service : firstClass[0], date: "", time: last.time || "", location: last.location || "", address: last.address || "", note: "", capacity: last.capacity || "" };
+    const c = { id: "", service: (data.services[last.service] && kindOf(last.service, data.services[last.service]) === "class") ? last.service : firstClass[0], date: "", time: last.time || "", location: last.location || "", address: last.address || "", note: "", capacity: last.capacity || "", showSpots: last.showSpots !== false };
     c.id = makeId(c) + "-" + Date.now().toString(36).slice(-4);
     data.classes.push(c);
     renderClasses(); updateDirty();
