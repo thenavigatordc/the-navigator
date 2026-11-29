@@ -25,7 +25,7 @@
   const BOOKING_API = String(SITE.bookingApi || "").trim();
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + encodeURIComponent(OWNER_EMAIL);
   const emailIsSet = /@/.test(OWNER_EMAIL) && !/example\.com$/i.test(OWNER_EMAIL);
-  const SIGN = "Danitra Clup\nThe Navigator\nReal work for real people in real time.";
+  const SIGN = "Danitra Culp\nThe Navigator\nReal work for real people in real time.";
 
   /* ---------- dates ---------- */
   function parseDate(str) {
@@ -72,29 +72,89 @@
   }
 
   /* ---------- services & products ---------- */
+  // Classes and consultations show under "Work with me"; products get their own "Shop" area below them.
   const serviceList = () => Object.entries(SERVICES).filter(([, s]) => s && s.name);
   const consultServices = () => serviceList().filter(([, s]) => s.kind === "consultation");
+  const hasDates = (key) => CLASSES.some((c) => c.service === key && parseDate(c.date) >= today);
+
+  function serviceCard([key, s]) {
+    let btn;
+    if (s.kind === "consultation") btn = `<a href="#private" class="btn btn-ghost btn-block" data-consult="${esc(key)}">Request a Consultation</a>`;
+    else if (s.kind === "product") btn = s.squareLink
+      ? `<a href="${esc(s.squareLink)}" class="btn btn-red btn-block" target="_blank" rel="noopener">Buy Now</a>`
+      : `<a href="#contact" class="btn btn-ghost btn-block">Ask About This</a>`;
+    else btn = hasDates(key)
+      ? `<a href="#classes" class="btn btn-red btn-block">See Dates &amp; Book</a>`
+      : `<a href="#contact" class="btn btn-ghost btn-block">Ask About Upcoming Dates</a><p class="soon">New dates coming soon</p>`;
+    return `<article class="service${s.badge ? " featured" : ""}${s.kind === "product" ? " product" : ""}">
+      ${s.badge ? `<span class="tag">${esc(s.badge)}</span>` : ""}
+      <h3>${esc(s.name)}</h3>
+      ${s.tagline ? `<p class="tagline">${esc(s.tagline)}</p>` : ""}
+      <div class="price-row"><span class="price">${esc(s.price)}</span><span class="length">${esc(s.length)}</span></div>
+      <p class="desc">${esc(s.description)}</p>
+      ${btn}
+    </article>`;
+  }
 
   function renderServices() {
-    const items = serviceList();
-    $("#serviceGrid").innerHTML = items.map(([key, s]) => {
-      let btn;
-      if (s.kind === "consultation") btn = `<a href="#private" class="btn btn-ghost btn-block" data-consult="${esc(key)}">Request a Consultation</a>`;
-      else if (s.kind === "product") btn = s.squareLink
-        ? `<a href="${esc(s.squareLink)}" class="btn btn-red btn-block" target="_blank" rel="noopener">Buy Now</a>`
-        : `<a href="#contact" class="btn btn-ghost btn-block">Ask About This</a>`;
-      else btn = `<a href="#classes" class="btn btn-red btn-block">See Dates &amp; Book</a>`;
-      return `<article class="service${s.badge ? " featured" : ""}">
-        ${s.badge ? `<span class="tag">${esc(s.badge)}</span>` : ""}
-        <h3>${esc(s.name)}</h3>
-        ${s.tagline ? `<p class="tagline">${esc(s.tagline)}</p>` : ""}
-        <div class="price-row"><span class="price">${esc(s.price)}</span><span class="length">${esc(s.length)}</span></div>
-        <p class="desc">${esc(s.description)}</p>
-        ${btn}
-      </article>`;
-    }).join("");
+    const all = serviceList();
+    const offers = all.filter(([, s]) => s.kind !== "product");
+    const products = all.filter(([, s]) => s.kind === "product");
+    $("#serviceGrid").innerHTML = offers.map(serviceCard).join("");
+    $("#serviceGrid").hidden = !offers.length;
+    $("#shopGrid").innerHTML = products.map(serviceCard).join("");
+    $("#shop").hidden = !products.length;
+    document.querySelectorAll('[data-nav="shop"]').forEach((a) => (a.hidden = !products.length));
     const words = ["", "One way", "Two ways", "Three ways", "Four ways", "Five ways", "Six ways"];
-    $("#servicesCount").textContent = words[items.length] ? `${words[items.length]} to begin` : "Ways to begin";
+    $("#servicesCount").textContent = words[offers.length] ? `${words[offers.length]} to begin` : "Ways to begin";
+  }
+
+  /* ---------- refund policy ---------- */
+  const STD_DAYS = (() => { const n = parseInt(SITE.refundDays, 10); return n >= 0 ? n : 14; })();
+  const refundDaysOf = (c) => { const n = parseInt(c && c.refundDays, 10); return n >= 0 ? n : STD_DAYS; };
+  const policyLine = (days) => `Cancellations made within ${days} days of the class are nonrefundable. Refund requests made more than ${days} days before the class are reviewed and approved at my discretion.`;
+  function renderPolicy() {
+    const special = [...new Set(upcoming.map(refundDaysOf).filter((d) => d !== STD_DAYS))];
+    const extra = String(TEXT.refundNote || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    $("#policyText").innerHTML =
+      `<p>You can cancel your reservation anytime using the cancellation link in your confirmation email.</p>` +
+      `<p>${esc(policyLine(STD_DAYS))}</p>` +
+      (special.length ? `<p>Some classes have a different window. When that's the case, it's shown when you book.</p>` : "") +
+      extra.map((p) => `<p>${esc(p)}</p>`).join("");
+  }
+
+  /* ---------- photo reel ---------- */
+  function renderReel() {
+    const g = DATA.gallery || {};
+    const items = (g.items || []).filter((x) => x && x.src);
+    const on = g.show !== false && items.length > 0;
+    $("#moments").hidden = !on;
+    document.querySelectorAll('[data-nav="moments"]').forEach((a) => (a.hidden = !on));
+    if (!on) return;
+    if (g.title && g.title.trim()) $("#reelTitle").textContent = g.title.trim();
+    const track = $("#reelTrack"), dots = $("#reelDots"), reel = $("#reel");
+    track.innerHTML = items.map((x, i) => `<figure class="reel-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${items.length}">
+        <div class="bg" style="background-image:url('${esc(x.src)}')"></div>
+        <img src="${esc(x.src)}" alt="${esc(x.caption || "Photo from a Navigator event")}" ${i ? 'loading="lazy"' : ""}>
+        ${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ""}
+      </figure>`).join("");
+    dots.innerHTML = items.map((_, i) => `<button type="button" role="tab" aria-label="Photo ${i + 1}" aria-selected="${i === 0}"></button>`).join("");
+    reel.classList.toggle("single", items.length < 2);
+    if (items.length < 2) return;
+
+    let idx = 0, timer = null;
+    const go = (i) => { idx = (i + items.length) % items.length; track.scrollTo({ left: idx * track.clientWidth }); };
+    const mark = () => [...dots.children].forEach((d, i) => d.setAttribute("aria-selected", i === idx));
+    track.addEventListener("scroll", () => { idx = Math.round(track.scrollLeft / track.clientWidth); mark(); }, { passive: true });
+    $(".reel-btn.prev", reel).addEventListener("click", () => { go(idx - 1); restart(); });
+    $(".reel-btn.next", reel).addEventListener("click", () => { go(idx + 1); restart(); });
+    dots.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { go([...dots.children].indexOf(b)); restart(); } });
+    track.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function restart() { clearInterval(timer); if (!still) timer = setInterval(() => { if (!document.hidden) go(idx + 1); }, 5000); }
+    ["mouseenter", "touchstart", "focusin"].forEach((ev) => reel.addEventListener(ev, () => clearInterval(timer), { passive: true }));
+    ["mouseleave", "focusout"].forEach((ev) => reel.addEventListener(ev, restart));
+    restart();
   }
 
   function renderPrivate() {
@@ -208,6 +268,7 @@
     const left = spotsLeft(c);
     $("#bookTitle").textContent = s.name;
     $("#bookMeta").textContent = `${fmtLong(d)} · ${c.time} · ${c.location} · ${s.price}` + (showsCount(c) && left !== null ? ` · ${left} ${left === 1 ? "spot" : "spots"} left` : "");
+    $("#bookPolicy").innerHTML = `<strong>Refund policy:</strong> ${esc(policyLine(refundDaysOf(c)))} <a href="#policy" data-close>Full policy</a>`;
     bookForm.reset();
     setStatus(bookForm, "");
     const fullNow = left === 0;
@@ -228,6 +289,7 @@
     if (k && $("#c-service")) $("#c-service").value = k.dataset.consult;
   });
   $(".dialog-close").addEventListener("click", closeBooking);
+  dlg.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeBooking(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) closeBooking(); });
 
   /* ---------- form sending ---------- */
@@ -274,6 +336,7 @@
       reply = `Hi ${first},\n\nThank you for reserving your seat! I'm so glad you're joining me. Here are your details:\n\n` +
         `${s.name}\n${fmtLong(parseDate(c.date))}\n${c.time}\n${c.location}${c.address ? ", " + c.address : ""}\nPrice: ${s.price}\n\n` +
         (s.squareLink ? `If you haven't already, please complete your payment to hold your seat:\n${s.squareLink}\n\n` : "") +
+        `Need to cancel? Just reply to this email.\nRefund policy: ${policyLine(refundDaysOf(c))}\n\n` +
         `Questions? Just reply to this email.\n\nSee you soon,\n${SIGN}`;
       Object.assign(data, { class: s.name, date: fmtLong(parseDate(c.date)), time: c.time, location: c.location, price: s.price });
     } else if (data.type === "consultation") {
@@ -368,6 +431,8 @@
   /* ---------- init ---------- */
   renderText();
   renderServices();
+  renderPolicy();
+  renderReel();
   renderPrivate();
   renderContact();
   renderAll();
