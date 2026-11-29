@@ -65,10 +65,10 @@
     if (!cap) return "";
     const left = spotsLeft(c);
     if (!showsCount(c)) return left === 0 ? `<span class="spots full">${icon.seat}Sold out</span>` : "";
-    if (left === null) return `<span class="spots">${icon.seat}Limited to ${cap} spots</span>`;
+    if (left === null) return `<span class="spots">${icon.seat}Limited spots</span>`;
     if (left === 0) return `<span class="spots full">${icon.seat}Sold out</span>`;
     if (left <= 3) return `<span class="spots low">${icon.seat}Only ${left} ${left === 1 ? "spot" : "spots"} left</span>`;
-    return `<span class="spots">${icon.seat}${left} of ${cap} spots left</span>`;
+    return `<span class="spots">${icon.seat}${left} spots left</span>`;
   }
 
   /* ---------- services & products ---------- */
