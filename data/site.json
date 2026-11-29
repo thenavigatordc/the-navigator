@@ -1,0 +1,81 @@
+{
+  "site": {
+    "ownerEmail": "YOUR-EMAIL@example.com",
+    "phone": "",
+    "instagram": "",
+    "facebook": "",
+    "siteUrl": "https://thenavigatordc.github.io/the-navigator/"
+  },
+  "text": {
+    "heroLine1": "Find your direction.",
+    "heroLine2": "Move with purpose.",
+    "heroLead": "Danitra Clup helps people see the patterns that shape their choices, gain clarity on what matters, and take the next step with confidence.",
+    "heroTagline": "Real conversations. Real people. Real change.",
+    "aboutName": "Danitra Clup",
+    "aboutTitle": "Founder & Lead Advisor",
+    "aboutBio": [
+      "Danitra helps people gain perspective, find clarity, and make meaningful change. As a sociologist, she sees the patterns — in people, systems, and stories — that shape the roads we travel. As a coach and facilitator, she helps people read those roads and move forward.",
+      "She works one-on-one, with audiences, and with groups, because she believes change starts when people feel seen, heard, and empowered."
+    ],
+    "speakingIntro": "Keynotes, panels, workshops, beauty schools, community events, and business collaborations — programs, training, and customized experiences."
+  },
+  "photos": {
+    "hero": "images/danitra-blazer.jpg",
+    "about": "images/danitra-portrait.jpg"
+  },
+  "services": {
+    "community": {
+      "name": "Community Conversation",
+      "tagline": "Real talk. Fresh perspective. Real community.",
+      "price": "$50",
+      "length": "1 hour",
+      "description": "A guided group conversation built for honest talk, Q&A, and connection. Bring a friend, a family member, or come solo — one ticket gets you in the door for you, or you and someone you choose.",
+      "squareLink": "https://square.link/u/eRc9vAok"
+    },
+    "energetic": {
+      "name": "Energetic Consultation Class",
+      "tagline": "Navigate your next step with expert guidance.",
+      "price": "$150",
+      "length": "Class session",
+      "description": "Personal clarification and perspective for your life, your goals, and your next step. Real-life navigation for relationships, work, purpose, and mindset — a safe space for beauty professionals, entrepreneurs, creatives, and anyone ready for change.",
+      "squareLink": "https://square.link/u/hykWMbVS"
+    },
+    "private": {
+      "name": "Private Navigation",
+      "tagline": "Tailored one-on-one coaching for personal growth.",
+      "price": "$2,000",
+      "length": "By consultation",
+      "description": "Deep, personalized one-on-one work on your life, goals, and legacy. Every Private Navigation client starts with a free consultation so Danitra can make sure it's the right fit.",
+      "squareLink": "https://square.link/u/n7RceiDl"
+    }
+  },
+  "classes": [
+    {
+      "id": "energetic-dec",
+      "service": "energetic",
+      "date": "2026-12-05",
+      "time": "10:00 AM – 12:00 PM",
+      "location": "SalonCentric Pineville",
+      "address": "",
+      "note": ""
+    },
+    {
+      "id": "community-dec",
+      "service": "community",
+      "date": "2026-12-12",
+      "time": "6:00 PM – 7:00 PM",
+      "location": "Community Space",
+      "address": "",
+      "note": "Bring a friend — one ticket covers you and a guest."
+    },
+    {
+      "id": "energetic-jan",
+      "service": "energetic",
+      "date": "2027-01-09",
+      "time": "10:00 AM – 12:00 PM",
+      "location": "SalonCentric Pineville",
+      "address": "",
+      "note": ""
+    }
+  ]
+}

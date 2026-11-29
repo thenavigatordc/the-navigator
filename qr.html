@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Codes for Flyers | The Navigator</title>
+  <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--red:#C8102E;--yellow:#FFC93C;--ink:#141414}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:#f6f6f6;color:var(--ink)}
+    header{background:var(--red);color:#fff;padding:22px;border-bottom:6px solid var(--yellow)}
+    h1{font-family:Oswald,sans-serif;text-transform:uppercase;margin:0;font-size:1.8rem}
+    header p{margin:.3rem 0 0;opacity:.9}
+    main{max-width:900px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+    .panel{background:#fff;border-radius:14px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+    label{display:block;font-weight:600;margin:0 0 14px}
+    select,input{display:block;width:100%;margin-top:6px;font:inherit;padding:.6em;border:2px solid #ddd;border-radius:8px}
+    .preview{text-align:center}
+    .qr-box{display:inline-block;background:#fff;padding:18px;border:6px solid var(--yellow);border-radius:14px}
+    .qr-box img{display:block;width:260px;height:260px;image-rendering:pixelated}
+    .scan{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:1.3rem;margin:.8rem 0 0;color:var(--red)}
+    .url{word-break:break-all;font-size:.85rem;color:#555;margin:.6rem 0 1rem}
+    button{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:0;border-radius:999px;padding:.75em 1.4em;cursor:pointer;margin:4px;font-size:1rem}
+    .b-red{background:var(--red);color:#fff}.b-yel{background:var(--yellow);color:var(--ink)}
+    .tip{font-size:.92rem;color:#555;background:#fff8e1;border-left:4px solid var(--yellow);padding:10px 12px;border-radius:6px}
+    @media(max-width:720px){main{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Flyer QR Code Maker</h1>
+  <p>Pick where the QR code should send people, then download it for your flyer.</p>
+</header>
+<main>
+  <section class="panel">
+    <label>Send people to…
+      <select id="target"></select>
+    </label>
+    <label>Website address
+      <input id="base" spellcheck="false">
+    </label>
+    <label>QR color
+      <select id="color">
+        <option value="#141414">Black (scans best)</option>
+        <option value="#9B0C22">Deep red</option>
+      </select>
+    </label>
+    <p class="tip">💡 Tip: download the <b>SVG</b> for printing — it stays perfectly sharp at any size. Always test-scan with your phone before printing a batch.</p>
+  </section>
+  <section class="panel preview">
+    <div class="qr-box"><img id="qrImg" alt="QR code preview"></div>
+    <p class="scan" id="scanLabel">Scan to book or inquire</p>
+    <p class="url" id="finalUrl"></p>
+    <button class="b-red" id="dlPng">Download PNG</button>
+    <button class="b-yel" id="dlSvg">Download SVG</button>
+  </section>
+</main>
+
+<script src="js/qrcode.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const DATA = await fetch("data/site.json?v=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+  const SITE = DATA.site, SERVICES = DATA.services, CLASSES = DATA.classes;
+  const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  // Default base = the live site this page is on (falls back to config).
+  const here = location.protocol.startsWith("http") ? location.href.replace(/qr\.html.*$/, "") : SITE.siteUrl;
+  $("base").value = here;
+
+  const targets = [
+    { v: "", t: "Home page (whole site)", label: "Scan to book or inquire" },
+    { v: "#classes", t: "Class schedule", label: "Scan to register" },
+    { v: "#consult", t: "Private Navigation consultation form", label: "Scan to request a consultation" },
+    { v: "#contact", t: "Speaking / inquiry form", label: "Scan to invite me to speak" },
+  ];
+  CLASSES.filter((c) => parse(c.date) >= today).forEach((c) => {
+    const d = parse(c.date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    targets.push({ v: "#book-" + c.id, t: `Book: ${SERVICES[c.service].name} — ${d}`, label: "Scan to register" });
+  });
+  $("target").innerHTML = targets.map((x, i) => `<option value="${i}">${x.t}</option>`).join("");
+
+  let qr;
+  function build() {
+    const tg = targets[$("target").value];
+    let base = $("base").value.trim();
+    if (base && !base.endsWith("/")) base += "/";
+    const url = base + tg.v;
+    $("finalUrl").textContent = url;
+    $("scanLabel").textContent = tg.label;
+    qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    $("qrImg").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg());
+  }
+  function svg() {
+    const n = qr.getModuleCount(), q = 4, size = n + q * 2, col = $("color").value;
+    let path = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + q} ${r + q}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="${col}"/></svg>`;
+  }
+  function download(name, href) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
+  const fname = () => "navigator-qr-" + (targets[$("target").value].v.replace(/[^a-z0-9-]/gi, "") || "home");
+
+  $("dlSvg").onclick = () => download(fname() + ".svg", URL.createObjectURL(new Blob([svg()], { type: "image/svg+xml" })));
+  $("dlPng").onclick = () => {
+    const img = new Image(), px = 1200;
+    img.onload = () => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = px;
+      const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, 0, 0, px, px);
+      download(fname() + ".png", cv.toDataURL("image/png"));
+    };
+    img.src = $("qrImg").src;
+  };
+  ["target", "base", "color"].forEach((id) => $(id).addEventListener("input", build));
+  build();
+})();
+</script>
+</body>
+</html>

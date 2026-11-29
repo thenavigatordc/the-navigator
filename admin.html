@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owner Login | The Navigator</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--red:#C8102E;--red-deep:#9B0C22;--yellow:#FFC93C;--ink:#141414;--soft:#555;--line:#e3e3e3;--bg:#f5f4f1;--ok:#1d7a3a;
+      --head:"Oswald",Impact,"Arial Narrow",sans-serif;--body:"Source Sans 3",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:var(--body);font-size:17px;color:var(--ink);background:var(--bg);line-height:1.5}
+    h1,h2,h3{font-family:var(--head);text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin:0 0 .4em}
+    a{color:var(--red)}
+    button{font:inherit;cursor:pointer}
+    .hidden{display:none!important}
+
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--head);text-transform:uppercase;letter-spacing:.04em;font-weight:600;
+      padding:.7em 1.3em;border-radius:999px;border:2px solid transparent;text-decoration:none;font-size:.95rem;transition:background .15s,transform .15s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.55;pointer-events:none}
+    .btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-deep)}
+    .btn-yellow{background:var(--yellow);color:var(--ink)}
+    .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--red);color:var(--red)}
+    .btn-sm{padding:.45em .9em;font-size:.82rem}
+    .btn-danger{background:#fff;border-color:#f1c4cb;color:var(--red)}.btn-danger:hover{background:var(--red);color:#fff}
+
+    /* login */
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:30px 16px;background:var(--red)}
+    .login{background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.3);width:min(480px,100%);padding:34px;border-top:8px solid var(--yellow)}
+    .brand{display:flex;align-items:center;gap:.5em;font-family:var(--head);text-transform:uppercase;font-size:1.3rem;color:var(--red);margin-bottom:1.2rem}
+    .brand svg{width:34px;height:34px}
+    .brand b{color:var(--ink)}
+    .login h1{font-size:2rem}
+    .muted{color:var(--soft)}
+    .small{font-size:.9rem}
+    details.help{background:#fff8e1;border-left:4px solid var(--yellow);border-radius:8px;padding:10px 14px;margin:14px 0}
+    details.help summary{cursor:pointer;font-weight:700}
+    details.help ol{padding-left:1.2em;margin:.6em 0 0}
+    details.help li{margin-bottom:.45em}
+    .err{color:var(--red);font-weight:600;min-height:1.3em;margin:.6rem 0 0}
+    .okmsg{color:var(--ok);font-weight:600}
+
+    /* fields */
+    label.f{display:block;font-weight:600;font-size:.92rem;margin:0 0 12px}
+    label.f .hint{display:block;font-weight:400;color:var(--soft);font-size:.85rem}
+    input,select,textarea{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:.6em .75em;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.13)}
+    input.bad{border-color:var(--red);background:#fff5f6}
+    textarea{resize:vertical}
+    .check{display:flex;align-items:center;gap:8px;font-weight:400;margin:4px 0 16px}
+    .check input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    .grid3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0 16px}
+
+    /* app shell */
+    .topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:4px solid var(--red)}
+    .topbar-in{max-width:980px;margin:auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .topbar .brand{margin:0;font-size:1.15rem}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .tabs{max-width:980px;margin:18px auto 0;padding:0 18px;display:flex;gap:6px;flex-wrap:wrap}
+    .tab{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.45em 1.1em;font-family:var(--head);text-transform:uppercase;letter-spacing:.04em;font-size:.9rem;color:var(--ink)}
+    .tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+    main{max-width:980px;margin:0 auto;padding:18px 18px 130px}
+    .panel{background:#fff;border-radius:14px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.06);margin-bottom:18px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .panel-head p{margin:0}
+    .banner{background:#fff8e1;border:2px dashed var(--yellow);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:600}
+
+    /* class cards */
+    .cls{border:2px solid var(--line);border-left:8px solid var(--red);border-radius:12px;padding:16px 16px 6px;margin-bottom:14px;background:#fff}
+    .cls.community{border-left-color:var(--yellow)}
+    .cls-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    .cls-title{font-family:var(--head);text-transform:uppercase;font-size:1.15rem}
+    .cls-title small{display:block;font-family:var(--body);text-transform:none;color:var(--soft);font-size:.9rem}
+    .cls-btns{display:flex;gap:6px}
+    details.past{margin-top:18px}
+    details.past summary{cursor:pointer;font-weight:700;color:var(--soft)}
+    .empty{padding:24px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--soft)}
+
+    /* photos */
+    .photos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .photo-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:4px solid var(--yellow);background:#eee}
+    .photo-card .pending{color:var(--red);font-weight:700;font-size:.9rem;min-height:1.2em}
+
+    /* save bar */
+    .savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);color:#fff;transform:translateY(110%);transition:transform .25s}
+    .savebar.show{transform:none}
+    .savebar-in{max-width:980px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:40;background:var(--ok);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+    .toast.err{background:var(--red)}
+
+    .ask-wrap{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.6);display:grid;place-items:center;padding:16px}
+    .ask{background:#fff;border-radius:14px;border-top:6px solid var(--red);padding:24px;width:min(460px,100%);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+    .ask p{margin:0 0 18px;white-space:pre-line;font-weight:600}
+    .ask-btns{display:flex;justify-content:flex-end;gap:8px}
+    @media(max-width:700px){.grid2,.grid3,.photos{grid-template-columns:1fr}.login{padding:24px}}
+  </style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div class="login-wrap" id="loginView">
+  <form class="login" id="loginForm" autocomplete="off">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6"/><path d="M50 10 L60 50 L50 90 L40 50Z" fill="currentColor"/><path d="M10 50 L50 41 L90 50 L50 59Z" fill="#FFC93C"/></svg>
+      <span>The <b>Navigator</b></span>
+    </div>
+    <h1>Owner Login</h1>
+    <p class="muted">Update classes, times, prices, and page text. Changes go live in about a minute.</p>
+
+    <label class="f">Your website key
+      <span class="hint">Starts with <code>github_pat_</code>. You only need to paste it once per device.</span>
+      <input type="password" id="token" spellcheck="false" autocomplete="off" placeholder="github_pat_…">
+    </label>
+    <label class="check"><input type="checkbox" id="remember" checked> Keep me logged in on this device</label>
+
+    <div id="repoBox" class="hidden">
+      <div class="grid2">
+        <label class="f">GitHub username <input id="owner" spellcheck="false"></label>
+        <label class="f">Repository name <input id="repo" spellcheck="false"></label>
+      </div>
+    </div>
+    <p class="small muted" id="repoLine"></p>
+
+    <button class="btn btn-red" style="width:100%" type="submit" id="loginBtn">Log In</button>
+    <p class="err" id="loginErr" role="alert"></p>
+
+    <details class="help">
+      <summary>How do I get my website key? (one time, 3 minutes)</summary>
+      <ol>
+        <li>Sign in to <b>github.com</b> with the account that holds this website.</li>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">this page to create a key</a>.</li>
+        <li><b>Token name:</b> type <i>Website editor</i>. <b>Expiration:</b> choose the longest option.</li>
+        <li><b>Repository access:</b> choose <i>Only select repositories</i> and pick this website's repository.</li>
+        <li><b>Permissions → Repository permissions → Contents:</b> set to <i>Read and write</i>.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it above. Keep it private, like a password.</li>
+      </ol>
+      <p class="small muted" style="margin:.6em 0 0">When the key expires, repeat these steps to make a new one.</p>
+    </details>
+
+    <p class="small" style="margin:.4rem 0 0"><a href="index.html">← Back to website</a>
+      <span id="demoWrap" class="hidden"> · <a href="#" id="demoBtn">Try the editor (preview — nothing is saved)</a></span></p>
+  </form>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6"/><path d="M50 10 L60 50 L50 90 L40 50Z" fill="currentColor"/><path d="M10 50 L50 41 L90 50 L50 59Z" fill="#FFC93C"/></svg>
+        <span>Site <b>Editor</b></span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">View Site ↗</a>
+        <a class="btn btn-ghost btn-sm" href="qr.html" target="_blank" rel="noopener">QR Codes ↗</a>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="classes" aria-selected="true">Classes</button>
+    <button class="tab" role="tab" data-tab="services" aria-selected="false">Services &amp; Prices</button>
+    <button class="tab" role="tab" data-tab="contact" aria-selected="false">Contact &amp; Email</button>
+    <button class="tab" role="tab" data-tab="text" aria-selected="false">Page Text</button>
+    <button class="tab" role="tab" data-tab="photos" aria-selected="false">Photos</button>
+  </nav>
+
+  <main>
+    <p class="banner hidden" id="demoBanner">Preview mode — you can try everything, but nothing will be saved.</p>
+
+    <!-- CLASSES -->
+    <section data-panel="classes">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Upcoming Classes</h2><p class="muted small">Past classes hide from the website automatically.</p></div>
+          <button class="btn btn-yellow" type="button" id="addClass">+ Add a Class</button>
+        </div>
+        <div id="classList"></div>
+        <details class="past" id="pastWrap"><summary id="pastSummary"></summary><div id="pastList" style="margin-top:12px"></div></details>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section data-panel="services" class="hidden"><div id="serviceList"></div></section>
+
+    <!-- CONTACT -->
+    <section data-panel="contact" class="hidden">
+      <div class="panel">
+        <h2>Booking Emails</h2>
+        <label class="f">Email that receives bookings
+          <span class="hint">Every booking, consultation request and inquiry is sent here. Clients get an automatic confirmation.</span>
+          <input type="email" data-bind="site.ownerEmail">
+        </label>
+        <p class="small muted" style="margin-top:-4px">If you change this email, make one test booking afterward. FormSubmit will email the new address an <b>Activate</b> button that you click once.</p>
+      </div>
+      <div class="panel">
+        <h2>Contact Info on the Website</h2>
+        <p class="small muted">Leave any box empty to hide it.</p>
+        <div class="grid2">
+          <label class="f">Phone <input type="tel" data-bind="site.phone" placeholder="(555) 555-5555"></label>
+          <label class="f">Website address <span class="hint">Used for QR codes</span><input type="url" data-bind="site.siteUrl"></label>
+          <label class="f">Instagram link <input type="url" data-bind="site.instagram" placeholder="https://instagram.com/…"></label>
+          <label class="f">Facebook link <input type="url" data-bind="site.facebook" placeholder="https://facebook.com/…"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEXT -->
+    <section data-panel="text" class="hidden">
+      <div class="panel">
+        <h2>Top of the Page</h2>
+        <div class="grid2">
+          <label class="f">Headline, first line <input data-bind="text.heroLine1"></label>
+          <label class="f">Headline, second line (shown in red) <input data-bind="text.heroLine2"></label>
+        </div>
+        <label class="f">Intro paragraph <textarea rows="3" data-bind="text.heroLead"></textarea></label>
+        <label class="f">Red banner quote <input data-bind="text.heroTagline"></label>
+      </div>
+      <div class="panel">
+        <h2>About Section</h2>
+        <div class="grid2">
+          <label class="f">Name <input data-bind="text.aboutName"></label>
+          <label class="f">Title <input data-bind="text.aboutTitle"></label>
+        </div>
+        <label class="f">Bio <span class="hint">Leave a blank line between paragraphs.</span>
+          <textarea rows="8" id="bioBox"></textarea>
+        </label>
+      </div>
+      <div class="panel">
+        <h2>Invite Me to Speak</h2>
+        <label class="f">Intro text <textarea rows="3" data-bind="text.speakingIntro"></textarea></label>
+      </div>
+    </section>
+
+    <!-- PHOTOS -->
+    <section data-panel="photos" class="hidden">
+      <div class="panel">
+        <h2>Photos</h2>
+        <p class="small muted">Pick a new photo, then click <b>Save Changes</b>. Photos are resized automatically, and square or portrait photos work best.</p>
+        <div class="photos">
+          <div class="photo-card">
+            <h3>Top photo</h3>
+            <img id="pHero" alt="Current top photo">
+            <p class="pending" id="pHeroNote"></p>
+            <label class="btn btn-ghost btn-sm">Choose New Photo<input type="file" accept="image/*" data-photo="hero" class="hidden"></label>
+          </div>
+          <div class="photo-card">
+            <h3>About photo</h3>
+            <img id="pAbout" alt="Current about photo">
+            <p class="pending" id="pAboutNote"></p>
+            <label class="btn btn-ghost btn-sm">Choose New Photo<input type="file" accept="image/*" data-photo="about" class="hidden"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="savebar" id="saveBar">
+    <div class="savebar-in">
+      <span>You have unsaved changes.</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" id="discardBtn" type="button">Undo All</button>
+        <button class="btn btn-yellow" id="saveBtn" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+<div class="ask-wrap hidden" id="askWrap">
+  <div class="ask" role="dialog" aria-modal="true" aria-labelledby="askMsg">
+    <p id="askMsg"></p>
+    <div class="ask-btns"><button class="btn btn-ghost" id="askNo" type="button">Cancel</button><button class="btn btn-red" id="askYes" type="button">OK</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const STORE = "navigator_admin";
+  const DATA_PATH = "data/site.json";
+  const API = "https://api.github.com";
+
+  let auth = null;       // {token, owner, repo}
+  let demo = false;
+  let data = null;       // working copy
+  let saved = "";        // JSON string of last saved
+  let sha = null;
+  const pendingPhotos = {}; // {hero: dataURL, about: dataURL}
+
+  /* ---------- base64 helpers (UTF-8 safe) ---------- */
+  const b64encode = (str) => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach((b) => (bin += String.fromCharCode(b))); return btoa(bin); };
+  const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg, isErr) {
+    const t = $("#toast");
+    t.textContent = msg; t.className = "toast" + (isErr ? " err" : "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), isErr ? 7000 : 4500);
+  }
+
+  /* ---------- in-page confirm / alert ---------- */
+  function ask(msg, { ok = "OK", cancel = "Cancel" } = {}) {
+    return new Promise((resolve) => {
+      $("#askMsg").textContent = msg; $("#askYes").textContent = ok;
+      $("#askNo").textContent = cancel; $("#askNo").classList.toggle("hidden", !cancel);
+      $("#askWrap").classList.remove("hidden"); $("#askYes").focus();
+      const done = (v) => { $("#askWrap").classList.add("hidden"); $("#askYes").onclick = $("#askNo").onclick = null; resolve(v); };
+      $("#askYes").onclick = () => done(true); $("#askNo").onclick = () => done(false);
+    });
+  }
+
+  /* ---------- GitHub API ---------- */
+  async function gh(path, opts = {}) {
+    const res = await fetch(API + path, {
+      ...opts,
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + auth.token, "X-GitHub-Api-Version": "2022-11-28", ...(opts.headers || {}) },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(body.message || "GitHub error " + res.status); e.status = res.status; throw e; }
+    return body;
+  }
+  const filePath = (p) => `/repos/${encodeURIComponent(auth.owner)}/${encodeURIComponent(auth.repo)}/contents/${p}`;
+
+  /* ---------- repo detection ---------- */
+  function guessRepo() {
+    const host = location.hostname;
+    const m = host.match(/^([^.]+)\.github\.io$/i);
+    if (!m) return null;
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    const repo = first && !/\.html$/i.test(first) ? first : `${m[1]}.github.io`;
+    return { owner: m[1], repo };
+  }
+
+  /* ---------- login ---------- */
+  function setupLogin() {
+    const g = guessRepo();
+    if (g) {
+      $("#owner").value = g.owner; $("#repo").value = g.repo;
+      $("#repoLine").innerHTML = `Website: <b>${esc(g.owner)}/${esc(g.repo)}</b> · <a href="#" id="changeRepo">change</a>`;
+      $("#changeRepo").onclick = (e) => { e.preventDefault(); $("#repoBox").classList.remove("hidden"); $("#repoLine").textContent = ""; };
+    } else {
+      $("#repoBox").classList.remove("hidden");
+      $("#demoWrap").classList.remove("hidden");
+    }
+    const savedAuth = JSON.parse(localStorage.getItem(STORE) || sessionStorage.getItem(STORE) || "null");
+    if (savedAuth && savedAuth.token) { auth = savedAuth; loadFromGitHub(true); }
+  }
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("#token").value.trim(), owner = $("#owner").value.trim(), repo = $("#repo").value.trim();
+    $("#loginErr").textContent = "";
+    if (!token) return ($("#loginErr").textContent = "Paste your website key first.");
+    if (!owner || !repo) { $("#repoBox").classList.remove("hidden"); return ($("#loginErr").textContent = "Enter the GitHub username and repository name."); }
+    auth = { token, owner, repo };
+    const btn = $("#loginBtn"); btn.disabled = true; btn.textContent = "Checking…";
+    try {
+      const r = await gh(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+      if (r.permissions && !r.permissions.push) throw Object.assign(new Error("This key can view the site but can't save changes. Set Contents to “Read and write”."), { status: 403 });
+      (($("#remember").checked) ? localStorage : sessionStorage).setItem(STORE, JSON.stringify(auth));
+      await loadFromGitHub(false);
+    } catch (err) {
+      auth = null;
+      $("#loginErr").textContent =
+        err.status === 401 ? "That key didn't work. Check that you copied all of it, or make a new one." :
+        err.status === 404 ? "Couldn't find that website. Make sure the key has access to this repository." :
+        err.message;
+    } finally { btn.disabled = false; btn.textContent = "Log In"; }
+  });
+
+  async function loadFromGitHub(silent) {
+    try {
+      const f = await gh(filePath(DATA_PATH));
+      sha = f.sha;
+      startEditor(JSON.parse(b64decode(f.content)));
+    } catch (err) {
+      if (silent) { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); auth = null; $("#loginErr").textContent = "Please log in again."; return; }
+      throw err;
+    }
+  }
+
+  $("#demoBtn").addEventListener("click", async (e) => {
+    e.preventDefault();
+    demo = true;
+    const d = await fetch(DATA_PATH + "?v=" + Date.now()).then((r) => r.json());
+    $("#demoBanner").classList.remove("hidden");
+    startEditor(d);
+  });
+
+  $("#logoutBtn").addEventListener("click", async () => {
+    if (isDirty() && !(await ask("You have unsaved changes. Log out anyway?", { ok: "Log Out" }))) return;
+    localStorage.removeItem(STORE); sessionStorage.removeItem(STORE);
+    location.reload();
+  });
+
+  /* ---------- editor ---------- */
+  function startEditor(d) {
+    d.site ||= {}; d.text ||= {}; d.photos ||= {}; d.services ||= {}; d.classes ||= [];
+    data = d; saved = JSON.stringify(d);
+    $("#loginView").classList.add("hidden");
+    $("#appView").classList.remove("hidden");
+    renderAll();
+  }
+
+  function renderAll() {
+    renderBinds(); renderClasses(); renderServices(); renderPhotos(); updateDirty();
+  }
+
+  // simple text fields bound with data-bind="section.key"
+  function getPath(p) { return p.split(".").reduce((o, k) => (o ? o[k] : undefined), data); }
+  function setPath(p, v) { const ks = p.split("."), last = ks.pop(); ks.reduce((o, k) => (o[k] ||= {}), data)[last] = v; }
+  function renderBinds() {
+    $$("[data-bind]").forEach((el) => { el.value = getPath(el.dataset.bind) ?? ""; });
+    const bio = data.text.aboutBio;
+    $("#bioBox").value = Array.isArray(bio) ? bio.join("\n\n") : bio || "";
+  }
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (el.dataset.bind) { setPath(el.dataset.bind, el.value); updateDirty(); }
+    if (el.id === "bioBox") { data.text.aboutBio = el.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); updateDirty(); }
+  });
+
+  /* tabs */
+  $$(".tab").forEach((t) => t.addEventListener("click", () => {
+    $$(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
+    $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t.dataset.tab));
+  }));
+
+  /* ---------- classes ---------- */
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const parseDate = (s) => { const [y, m, d] = String(s || "").split("-").map(Number); return y ? new Date(y, m - 1, d) : null; };
+  const pretty = (s) => { const d = parseDate(s); return d ? d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "No date yet"; };
+
+  // "10:00 AM – 12:00 PM" <-> ["10:00","12:00"]
+  function to24(t) {
+    const m = String(t || "").trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i); if (!m) return "";
+    let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return String(h).padStart(2, "0") + ":" + m[2];
+  }
+  function to12(v) {
+    if (!v) return ""; let [h, mi] = v.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(mi).padStart(2, "0")} ${ap}`;
+  }
+  const splitTime = (s) => String(s || "").split(/\s*[–-]\s*/).map(to24);
+  const joinTime = (a, b) => [to12(a), to12(b)].filter(Boolean).join(" – ");
+
+  function serviceOptions(sel) {
+    return Object.entries(data.services).filter(([k]) => k !== "private")
+      .map(([k, s]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(s.name)} (${esc(s.price)})</option>`).join("");
+  }
+
+  function classCard(c, i) {
+    const [t1, t2] = splitTime(c.time);
+    const svc = data.services[c.service] || {};
+    return `<div class="cls ${esc(c.service)}" data-i="${i}">
+      <div class="cls-top">
+        <div class="cls-title">${esc(svc.name || "Class")}<small>${esc(pretty(c.date))}${c.time ? " · " + esc(c.time) : ""}</small></div>
+        <div class="cls-btns">
+          <button class="btn btn-ghost btn-sm" type="button" data-act="dup">Duplicate</button>
+          <button class="btn btn-danger btn-sm" type="button" data-act="del">Delete</button>
+        </div>
+      </div>
+      <div class="grid3">
+        <label class="f">Class type <select data-k="service">${serviceOptions(c.service)}</select></label>
+        <label class="f">Date <input type="date" data-k="date" value="${esc(c.date)}"></label>
+        <div class="grid2" style="gap:0 10px">
+          <label class="f">Start <input type="time" data-k="start" value="${esc(t1 || "")}"></label>
+          <label class="f">End <input type="time" data-k="end" value="${esc(t2 || "")}"></label>
+        </div>
+      </div>
+      <div class="grid2">
+        <label class="f">Location name <input data-k="location" value="${esc(c.location)}" placeholder="e.g. SalonCentric Pineville"></label>
+        <label class="f">Street address <span class="hint">Optional — adds a map link</span><input data-k="address" value="${esc(c.address)}"></label>
+      </div>
+      <label class="f">Note <span class="hint">Optional, e.g. “Limited to 12 seats”</span><input data-k="note" value="${esc(c.note)}"></label>
+    </div>`;
+  }
+
+  function renderClasses() {
+    const t = today();
+    const withIdx = data.classes.map((c, i) => ({ c, i }));
+    const up = withIdx.filter(({ c }) => { const d = parseDate(c.date); return !d || d >= t; })
+      .sort((a, b) => (parseDate(a.c.date) || 9e15) - (parseDate(b.c.date) || 9e15));
+    const past = withIdx.filter(({ c }) => { const d = parseDate(c.date); return d && d < t; })
+      .sort((a, b) => parseDate(b.c.date) - parseDate(a.c.date));
+    $("#classList").innerHTML = up.length ? up.map(({ c, i }) => classCard(c, i)).join("") : '<div class="empty">No upcoming classes. Click <b>+ Add a Class</b> to add one.</div>';
+    $("#pastWrap").classList.toggle("hidden", !past.length);
+    $("#pastSummary").textContent = `Past classes (${past.length}) — hidden from the website`;
+    $("#pastList").innerHTML = past.map(({ c, i }) => classCard(c, i)).join("");
+  }
+
+  function makeId(c) {
+    const base = `${c.service}-${c.date || "new"}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    let id = base, n = 2;
+    while (data.classes.some((x) => x !== c && x.id === id)) id = `${base}-${n++}`;
+    return id;
+  }
+
+  document.addEventListener("input", (e) => {
+    const card = e.target.closest(".cls"); if (!card) return;
+    const c = data.classes[+card.dataset.i], k = e.target.dataset.k; if (!k) return;
+    if (k === "start" || k === "end") {
+      const ins = card.querySelectorAll('input[type=time]');
+      c.time = joinTime(ins[0].value, ins[1].value);
+    } else c[k] = e.target.value;
+    // refresh title line without re-rendering (keeps cursor)
+    const svc = data.services[c.service] || {};
+    card.querySelector(".cls-title").innerHTML = `${esc(svc.name || "Class")}<small>${esc(pretty(c.date))}${c.time ? " · " + esc(c.time) : ""}</small>`;
+    card.className = "cls " + c.service;
+    updateDirty();
+  });
+  document.addEventListener("change", (e) => { if (e.target.closest(".cls") && e.target.dataset.k === "date") renderClasses(); });
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const i = +b.closest(".cls").dataset.i, c = data.classes[i];
+    if (b.dataset.act === "del") {
+      if (!(await ask(`Delete ${data.services[c.service]?.name || "this class"} on ${pretty(c.date)}?`, { ok: "Delete" }))) return;
+      data.classes.splice(i, 1);
+    } else if (b.dataset.act === "dup") {
+      const copy = { ...c, date: "" }; copy.id = makeId(copy) + "-" + Date.now().toString(36).slice(-4);
+      data.classes.push(copy);
+      toast("Copied! Pick a date for the new class.");
+    }
+    renderClasses(); updateDirty();
+  });
+
+  $("#addClass").addEventListener("click", () => {
+    const last = data.classes[data.classes.length - 1] || {};
+    const c = { id: "", service: last.service || "energetic", date: "", time: last.time || "", location: last.location || "", address: last.address || "", note: "" };
+    c.id = makeId(c) + "-" + Date.now().toString(36).slice(-4);
+    data.classes.push(c);
+    renderClasses(); updateDirty();
+    const cards = $$("#classList .cls"); const el = cards.find((x) => +x.dataset.i === data.classes.length - 1);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.querySelector('input[type=date]')?.focus();
+  });
+
+  /* ---------- services ---------- */
+  function renderServices() {
+    $("#serviceList").innerHTML = Object.entries(data.services).map(([k, s]) => `
+      <div class="panel">
+        <div class="panel-head"><h2>${esc(s.name)}</h2>
+          <a class="btn btn-ghost btn-sm" href="${esc(s.squareLink)}" target="_blank" rel="noopener">Test Square link ↗</a></div>
+        <div class="grid2">
+          <label class="f">Name <input data-bind="services.${k}.name"></label>
+          <label class="f">Short tagline <input data-bind="services.${k}.tagline"></label>
+          <label class="f">Price <span class="hint">Shown on the site — also update the price in Square</span><input data-bind="services.${k}.price"></label>
+          <label class="f">Length <input data-bind="services.${k}.length"></label>
+        </div>
+        <label class="f">Description <textarea rows="4" data-bind="services.${k}.description"></textarea></label>
+        <label class="f">Square payment link <span class="hint">From Square → Payment Links → copy link</span><input type="url" data-bind="services.${k}.squareLink"></label>
+      </div>`).join("");
+    renderBinds();
+  }
+
+  /* ---------- photos ---------- */
+  function renderPhotos() {
+    $("#pHero").src = pendingPhotos.hero || data.photos.hero || "images/danitra-blazer.jpg";
+    $("#pAbout").src = pendingPhotos.about || data.photos.about || "images/danitra-portrait.jpg";
+    $("#pHeroNote").textContent = pendingPhotos.hero ? "New photo — click Save Changes to publish" : "";
+    $("#pAboutNote").textContent = pendingPhotos.about ? "New photo — click Save Changes to publish" : "";
+  }
+  function resizeImage(file, max = 1400) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement("canvas"); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); resolve(cv.toDataURL("image/jpeg", 0.86));
+      };
+      img.onerror = () => reject(new Error("That file isn't a photo this browser can open. Try a JPG or PNG."));
+      img.src = url;
+    });
+  }
+  $$("[data-photo]").forEach((inp) => inp.addEventListener("change", async () => {
+    const f = inp.files[0]; if (!f) return;
+    try { pendingPhotos[inp.dataset.photo] = await resizeImage(f); renderPhotos(); updateDirty(); }
+    catch (err) { toast(err.message, true); }
+    inp.value = "";
+  }));
+
+  /* ---------- dirty state / save ---------- */
+  const isDirty = () => JSON.stringify(data) !== saved || Object.keys(pendingPhotos).length > 0;
+  function updateDirty() { $("#saveBar").classList.toggle("show", isDirty()); }
+  window.addEventListener("beforeunload", (e) => { if (data && isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+  $("#discardBtn").addEventListener("click", async () => {
+    if (!(await ask("Undo all changes since your last save?", { ok: "Undo All" }))) return;
+    data = JSON.parse(saved); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); renderAll();
+  });
+
+  function validate() {
+    const problems = [];
+    data.classes.forEach((c) => {
+      if (!c.date) problems.push(`${data.services[c.service]?.name || "A class"}: please pick a date.`);
+      if (!c.time) problems.push(`The class on ${pretty(c.date)} is missing its time.`);
+      if (!c.location) problems.push(`The class on ${pretty(c.date)} is missing its location.`);
+    });
+    Object.values(data.services).forEach((s) => { if (!/^https:\/\//.test(s.squareLink || "")) problems.push(`${s.name}: the Square link should start with https://`); });
+    if (data.site.ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.site.ownerEmail)) problems.push("The booking email doesn't look like an email address.");
+    return problems;
+  }
+
+  $("#saveBtn").addEventListener("click", async () => {
+    const problems = validate();
+    if (problems.length) { await ask("Please fix these before saving:\n\n• " + problems.join("\n• "), { cancel: "" }); return; }
+    data.classes.forEach((c) => { if (!c.id) c.id = makeId(c); });
+    if (demo) { saved = JSON.stringify(data); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); updateDirty(); toast("Preview mode: looks good! (Nothing was actually saved.)"); return; }
+
+    const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      // 1) upload any new photos
+      for (const [slot, dataUrl] of Object.entries(pendingPhotos)) {
+        const path = `images/uploads/${slot}-${Date.now()}.jpg`;
+        await gh(filePath(path), { method: "PUT", body: JSON.stringify({ message: `Update ${slot} photo (site editor)`, content: dataUrl.split(",")[1] }) });
+        data.photos[slot] = path;
+        delete pendingPhotos[slot];
+      }
+      // 2) save content
+      const res = await gh(filePath(DATA_PATH), {
+        method: "PUT",
+        body: JSON.stringify({ message: "Update website content (site editor)", content: b64encode(JSON.stringify(data, null, 2) + "\n"), sha }),
+      });
+      sha = res.content.sha; saved = JSON.stringify(data);
+      renderPhotos(); updateDirty();
+      toast("Saved! The website will update in about a minute.");
+    } catch (err) {
+      console.error(err);
+      if (err.status === 409 || err.status === 422) toast("The site was changed somewhere else. Copy your edits, refresh this page, and try again.", true);
+      else if (err.status === 401) toast("Your key has expired or was removed. Log out and log in with a new key.", true);
+      else toast("Couldn't save: " + err.message, true);
+    } finally { btn.disabled = false; btn.textContent = "Save Changes"; }
+  });
+
+  setupLogin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Navigator | Danitra Clup</title>
+  <meta name="description" content="Danitra Clup: sociologist, life coach, speaker and facilitator. Book a class, a Community Conversation, or a Private Navigation consultation.">
+  <meta property="og:title" content="The Navigator | Danitra Clup">
+  <meta property="og:description" content="Real conversations. Real people. Real change.">
+  <meta property="og:image" content="images/danitra-portrait.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23B5121B'/%3E%3Cpath d='M50 14 L58 50 L50 86 L42 50Z' fill='%23fff'/%3E%3Cpath d='M14 50 L50 43 L86 50 L50 57Z' fill='%23F4B400'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a href="#top" class="logo" aria-label="The Navigator, home">
+      <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M50 12 L58 50 L50 88 L42 50Z" fill="currentColor"/>
+        <path d="M12 50 L50 43 L88 50 L50 57Z" fill="var(--gold)"/>
+      </svg>
+      <span class="logo-text">The Navigator<small>Danitra Clup</small></span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="nav" class="nav">
+      <a href="#services">Services</a>
+      <a href="#classes">Classes</a>
+      <a href="#private">Private Sessions</a>
+      <a href="#about">About</a>
+      <a href="#contact">Speaking</a>
+      <a href="#classes" class="btn btn-red btn-sm">Book a Class</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Sociologist · Life Coach · Speaker · Facilitator</p>
+      <h1>
+        <span data-text="heroLine1">Find your direction.</span>
+        <em data-text="heroLine2">Move with purpose.</em>
+      </h1>
+      <p class="hero-lead" data-text="heroLead">Danitra Clup helps people see the patterns that shape their choices, gain clarity on what matters, and take the next step with confidence.</p>
+      <div class="hero-actions">
+        <a href="#classes" class="btn btn-red">View Upcoming Classes</a>
+        <a href="#private" class="btn btn-ghost">Request a Consultation</a>
+      </div>
+      <ul class="hero-points">
+        <li>One-on-one sessions</li>
+        <li>Classes &amp; workshops</li>
+        <li>Speaking engagements</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-photo">
+        <img id="heroPhoto" src="images/danitra-blazer.jpg" alt="Portrait of Danitra Clup" width="455" height="620">
+      </div>
+      <a class="next-class" id="nextClass" href="#classes" hidden>
+        <span class="next-label">Next class</span>
+        <strong id="nextName"></strong>
+        <span id="nextWhen"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPROACH BAND ============ -->
+<section class="band">
+  <div class="wrap">
+    <p class="band-quote" data-text="heroTagline">Real conversations. Real people. Real change.</p>
+    <ol class="approach">
+      <li>
+        <span class="num">01</span>
+        <h3>Gain perspective</h3>
+        <p>Uncover the patterns that shape your choices so you can live with intention and clarity.</p>
+      </li>
+      <li>
+        <span class="num">02</span>
+        <h3>Find your direction</h3>
+        <p>Honest conversation and thoughtful questions surface what matters most to you.</p>
+      </li>
+      <li>
+        <span class="num">03</span>
+        <h3>Move with purpose</h3>
+        <p>Turn insight into practical next steps that reach your family, work, and community.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="section">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Work with Danitra</p>
+      <h2>Three ways to begin</h2>
+      <p class="section-sub">Start in a group, go deeper in a class, or work one-on-one. Every option is built on real talk and real tools.</p>
+    </header>
+    <div class="service-grid" id="serviceGrid"><!-- filled by script.js --></div>
+  </div>
+</section>
+
+<!-- ============ CLASSES ============ -->
+<section id="classes" class="section section-tint">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Come sit with Danitra</p>
+      <h2>Upcoming classes</h2>
+      <p class="section-sub">Reserve your seat below. You'll receive a confirmation email right away, then complete payment through Square's secure checkout.</p>
+    </header>
+    <div class="class-list" id="classList"><!-- filled by script.js --></div>
+  </div>
+</section>
+
+<!-- ============ PRIVATE ============ -->
+<section id="private" class="section">
+  <div class="wrap split">
+    <div class="split-copy">
+      <p class="eyebrow">One-on-one</p>
+      <h2>Private Navigation</h2>
+      <p class="price-line"><strong id="privatePrice">$2,000</strong> <span>Tailored coaching for personal growth</span></p>
+      <p>Private Navigation is focused, personal work on your life, your goals, and your next step. Every private client begins with a complimentary consultation so we can be sure it's the right fit.</p>
+      <ol class="how-steps">
+        <li><strong>Request a consultation.</strong> Fill out the short form. No payment is needed.</li>
+        <li><strong>Danitra reaches out.</strong> She'll contact you by phone or email to set a day and time.</li>
+        <li><strong>Begin your work.</strong> If it's a fit, you'll receive everything you need to get started.</li>
+      </ol>
+      <p class="small-print">Already completed your consultation?
+        <a id="privatePayLink" href="#" target="_blank" rel="noopener">Pay for Private Navigation through Square</a></p>
+    </div>
+
+    <form class="card form" id="consultForm" data-kind="consultation" novalidate>
+      <h3>Request a consultation</h3>
+      <p class="form-note">Complimentary. Danitra will contact you to schedule.</p>
+      <div class="field-row">
+        <label for="c-name">Full name<input id="c-name" name="name" required autocomplete="name"></label>
+        <label for="c-phone">Phone<input id="c-phone" name="phone" type="tel" required autocomplete="tel"></label>
+      </div>
+      <label for="c-email">Email<input id="c-email" name="email" type="email" required autocomplete="email"></label>
+      <fieldset class="radio-row">
+        <legend>Best way to reach you</legend>
+        <label><input type="radio" name="preferred_contact" value="Phone" checked> Phone</label>
+        <label><input type="radio" name="preferred_contact" value="Email"> Email</label>
+        <label><input type="radio" name="preferred_contact" value="Text"> Text</label>
+      </fieldset>
+      <label for="c-times">Best days and times<input id="c-times" name="best_times" placeholder="e.g. Weekday evenings after 5"></label>
+      <label for="c-msg">What would you like to work on? <span class="opt">Optional</span><textarea id="c-msg" name="message" rows="4"></textarea></label>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-red btn-block" type="submit">Request My Consultation</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="section section-tint">
+  <div class="wrap about-grid">
+    <figure class="about-photo">
+      <img id="aboutPhoto" src="images/danitra-portrait.jpg" alt="Danitra Clup smiling" loading="lazy" width="554" height="560">
+    </figure>
+    <div class="about-copy">
+      <p class="eyebrow" data-text="aboutTitle">Founder &amp; Lead Advisor</p>
+      <h2 data-text="aboutName">Danitra Clup</h2>
+      <p class="about-roles">Sociologist · Life Coach · Speaker · Facilitator</p>
+      <div id="aboutBio"></div>
+      <blockquote class="about-quote">
+        <p>“I don't just follow the road. I read it, I guide it, and I change it.”</p>
+      </blockquote>
+      <ul class="values">
+        <li><strong>People care</strong><span>A safe space for real people</span></li>
+        <li><strong>Elevating others</strong><span>Helping you see what's possible</span></li>
+        <li><strong>Expertise</strong><span>Grounded in sociology</span></li>
+        <li><strong>Lasting impact</strong><span>Change that carries forward</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPEAKING / CONTACT ============ -->
+<section id="contact" class="section section-red">
+  <div class="wrap split">
+    <div class="split-copy">
+      <p class="eyebrow light">Speaking &amp; collaborations</p>
+      <h2>Invite Danitra to speak</h2>
+      <p data-text="speakingIntro">Keynotes, panels, workshops, beauty schools, community events, and business collaborations — programs, training, and customized experiences.</p>
+      <ul class="offer-list">
+        <li>Keynotes &amp; panels</li>
+        <li>Workshops &amp; classes for your group</li>
+        <li>Beauty schools &amp; salon education</li>
+        <li>Community &amp; business programs</li>
+      </ul>
+      <ul class="contact-list" id="contactList"><!-- filled by script.js --></ul>
+    </div>
+    <form class="card form" id="inquiryForm" data-kind="inquiry" novalidate>
+      <h3>Send an inquiry</h3>
+      <div class="field-row">
+        <label for="i-name">Full name<input id="i-name" name="name" required autocomplete="name"></label>
+        <label for="i-phone">Phone <span class="opt">Optional</span><input id="i-phone" name="phone" type="tel" autocomplete="tel"></label>
+      </div>
+      <label for="i-email">Email<input id="i-email" name="email" type="email" required autocomplete="email"></label>
+      <div class="field-row">
+        <label for="i-org">Organization <span class="opt">Optional</span><input id="i-org" name="organization" autocomplete="organization"></label>
+        <label for="i-int">Interested in
+          <select id="i-int" name="interest">
+            <option>Speaking engagement</option>
+            <option>Workshop or class for my group</option>
+            <option>Community or business collaboration</option>
+            <option>General question</option>
+          </select>
+        </label>
+      </div>
+      <label for="i-msg">Message<textarea id="i-msg" name="message" rows="4" required></textarea></label>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-red btn-block" type="submit">Send Inquiry</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-logo">The Navigator</p>
+      <p class="footer-tag">Real work for real people in real time.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#services">Services</a>
+      <a href="#classes">Classes</a>
+      <a href="#private">Private Sessions</a>
+      <a href="#about">About</a>
+      <a href="#contact">Speaking</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <span id="year"></span> The Navigator · Vision · Wisdom · Impact · Legacy</span>
+    <a href="admin.html" class="admin-link">Owner login</a>
+  </div>
+</footer>
+
+<!-- ============ BOOKING DIALOG ============ -->
+<dialog id="bookDialog" class="dialog" aria-labelledby="bookTitle">
+  <button class="dialog-close" type="button" aria-label="Close">×</button>
+  <div id="bookFormView">
+    <p class="eyebrow">Reserve your seat</p>
+    <h3 id="bookTitle">Class</h3>
+    <p class="dialog-meta" id="bookMeta"></p>
+    <form class="form" id="bookForm" data-kind="booking" novalidate>
+      <input type="hidden" name="class">
+      <input type="hidden" name="class_date">
+      <input type="hidden" name="class_time">
+      <input type="hidden" name="class_location">
+      <input type="hidden" name="price">
+      <label for="b-name">Full name<input id="b-name" name="name" required autocomplete="name"></label>
+      <div class="field-row">
+        <label for="b-email">Email<input id="b-email" name="email" type="email" required autocomplete="email"></label>
+        <label for="b-phone">Phone<input id="b-phone" name="phone" type="tel" required autocomplete="tel"></label>
+      </div>
+      <label class="guest-field" for="b-guest">Guest name <span class="opt">Optional, one ticket covers you and a guest</span><input id="b-guest" name="guest_name"></label>
+      <label for="b-msg">Anything Danitra should know? <span class="opt">Optional</span><textarea id="b-msg" name="message" rows="3"></textarea></label>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-red btn-block" type="submit">Reserve My Seat</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div id="bookDoneView" hidden>
+    <div class="done-check" aria-hidden="true">✓</div>
+    <h3>You're on the list</h3>
+    <p>A confirmation email is on its way to <strong id="doneEmail"></strong>, and Danitra has been notified.</p>
+    <p><strong>One last step:</strong> complete your payment to hold your seat.</p>
+    <a id="donePay" class="btn btn-red btn-block" href="#" target="_blank" rel="noopener">Pay Securely with Square</a>
+    <p class="small-print center">Opens Square's secure checkout in a new tab.</p>
+  </div>
+</dialog>
+
+<script src="js/script.js"></script>
+</body>
+</html>
