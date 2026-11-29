@@ -86,8 +86,12 @@
     else btn = hasDates(key)
       ? `<a href="#classes" class="btn btn-red btn-block">See Dates &amp; Book</a>`
       : `<a href="#contact" class="btn btn-ghost btn-block">Ask About Upcoming Dates</a><p class="soon">New dates coming soon</p>`;
-    return `<article class="service${s.badge ? " featured" : ""}${s.kind === "product" ? " product" : ""}">
+    const pics = (s.photos || []).map((p) => (typeof p === "string" ? p : p && p.src)).filter(Boolean).slice(0, 2);
+    const media = pics.length ? `<div class="svc-media"><img src="${esc(pics[0])}" alt="${esc(s.name)}" loading="lazy">${pics.length > 1
+      ? `<div class="svc-thumbs">${pics.map((p, i) => `<button type="button" data-pic="${esc(p)}" aria-label="Show photo ${i + 1}"${i ? "" : ' aria-pressed="true"'}><img src="${esc(p)}" alt=""></button>`).join("")}</div>` : ""}</div>` : "";
+    return `<article class="service${s.badge ? " featured" : ""}${s.kind === "product" ? " product" : ""}${pics.length ? " has-media" : ""}">
       ${s.badge ? `<span class="tag">${esc(s.badge)}</span>` : ""}
+      ${media}
       <h3>${esc(s.name)}</h3>
       ${s.tagline ? `<p class="tagline">${esc(s.tagline)}</p>` : ""}
       <div class="price-row"><span class="price">${esc(s.price)}</span><span class="length">${esc(s.length)}</span></div>
@@ -283,6 +287,11 @@
   function closeBooking() { dlg.open && dlg.close ? dlg.close() : dlg.removeAttribute("open"); }
 
   document.addEventListener("click", (e) => {
+    const pic = e.target.closest("[data-pic]");
+    if (pic) {
+      const box = pic.closest(".svc-media"); box.querySelector(":scope > img").src = pic.dataset.pic;
+      box.querySelectorAll("[data-pic]").forEach((x) => x.setAttribute("aria-pressed", x === pic));
+    }
     const b = e.target.closest("[data-book]");
     if (b) openBooking(b.dataset.book);
     const k = e.target.closest("[data-consult]");
