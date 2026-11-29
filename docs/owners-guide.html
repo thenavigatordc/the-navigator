@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Navigator · Owner's Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:Letter;margin:0.7in 0.75in 0.75in}
+@page :first{margin:0}
+:root{--red:#B5121B;--gold:#F4B400;--ink:#1B1718;--soft:#5E5557;--tint:#FAF7F6;--line:#E8E2E1;--green:#1E6B3A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,sans-serif;color:var(--ink);font-size:11.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:"DM Serif Display",serif;font-weight:400;line-height:1.15;margin:0}
+h2{font-size:24pt;color:var(--ink);margin:0 0 4pt}
+h2 .num{color:var(--red);margin-right:8pt}
+h3{font-size:14pt;margin:16pt 0 5pt}
+p{margin:0 0 8pt}
+.lead{color:var(--soft);font-size:12pt;margin-bottom:14pt}
+.section{page-break-before:always}
+.rule{height:3pt;width:46pt;background:var(--gold);border-radius:2pt;margin:8pt 0 12pt}
+b{font-weight:700}
+
+/* cover */
+.cover{height:11in;display:flex;flex-direction:column;page-break-after:always}
+.cover-top{background:var(--red);color:#fff;padding:1.1in 0.85in 0.7in;flex:0 0 auto;position:relative;overflow:hidden}
+.cover-top:after{content:"";position:absolute;right:-60pt;top:-60pt;width:260pt;height:260pt;border-radius:50%;border:26pt solid rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:9pt;font-size:13pt;letter-spacing:.04em;text-transform:uppercase;margin-bottom:46pt}
+.brand svg{width:26pt;height:26pt}
+.cover h1{font-size:46pt;line-height:1.02}
+.cover h1 i{color:var(--gold)}
+.cover .sub{font-size:14pt;opacity:.9;margin-top:14pt;max-width:4.6in}
+.cover-body{padding:0.55in 0.85in 0.6in;flex:1;display:flex;flex-direction:column}
+.cover-body h3{margin-top:0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
+.link{border:1pt solid var(--line);border-radius:10pt;padding:12pt 14pt;background:#fff}
+.link .k{font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:var(--red);font-weight:700}
+.link .v{font-weight:700;font-size:11pt;word-break:break-all}
+.link .d{font-size:9.5pt;color:var(--soft)}
+.qrs{display:flex;gap:22pt;margin-top:auto;align-items:center}
+.qr{display:flex;align-items:center;gap:10pt;font-size:9.5pt;color:var(--soft)}
+.qr img{width:70pt;height:70pt}
+.qr b{display:block;color:var(--ink);font-size:10.5pt}
+
+/* components */
+.box{border-radius:10pt;padding:12pt 15pt;margin:10pt 0;page-break-inside:avoid}
+.tip{background:#FFF8DB;border-left:5pt solid var(--gold)}
+.warn{background:#FBE9EA;border-left:5pt solid var(--red)}
+.good{background:#E8F5EC;border-left:5pt solid var(--green)}
+.box .t{font-weight:800;text-transform:uppercase;font-size:9pt;letter-spacing:.08em;margin-bottom:3pt}
+.tip .t{color:#7A5B00}.warn .t{color:var(--red)}.good .t{color:var(--green)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:6pt 0 10pt}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 9pt 34pt;page-break-inside:avoid}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:-1pt;width:23pt;height:23pt;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:10.5pt}
+ul{margin:4pt 0 9pt;padding-left:16pt}
+li{margin-bottom:3pt}
+
+.btn{display:inline-block;font-weight:700;font-size:9.5pt;padding:1pt 8pt;border-radius:999px;white-space:nowrap;border:1pt solid transparent;line-height:1.5}
+.btn.y{background:var(--gold);color:var(--ink)}
+.btn.r{background:var(--red);color:#fff}
+.btn.g{background:#fff;border-color:#CFC6C4;color:var(--ink)}
+.tab{display:inline-block;font-weight:700;font-size:9.5pt;padding:1pt 8pt;border-bottom:2.5pt solid var(--red);background:var(--tint)}
+.pill{display:inline-block;font-weight:700;font-size:9pt;padding:1pt 8pt;border-radius:999px}
+.p-green{background:#D9F2E3;color:#1E6B3A}.p-yellow{background:#FFF4CC;color:#7A5B00}.p-red{background:#F8D7DA;color:var(--red)}
+.p-grey{background:#EEEEEE;color:#777;text-decoration:line-through}.p-blue{background:#DCEBFF;color:#1A4E8A}
+.p-purple{background:#EDE3FF;color:#5B3A9A}.p-orange{background:#FFE5D6;color:#9A4A12}.p-plain{background:#f0eeec;color:var(--ink)}
+
+table{width:100%;border-collapse:collapse;margin:8pt 0 12pt;font-size:10.5pt;page-break-inside:avoid}
+th{background:var(--red);color:#fff;text-align:left;padding:6pt 9pt;font-weight:700}
+td{padding:6pt 9pt;border-bottom:1pt solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--tint)}
+
+.flow{display:flex;align-items:stretch;gap:6pt;margin:12pt 0 14pt}
+.flow .n{flex:1;border:1pt solid var(--line);border-radius:10pt;padding:10pt;background:#fff;font-size:10pt;text-align:center}
+.flow .n b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:13pt;color:var(--red);margin-bottom:2pt}
+.flow .a{align-self:center;color:var(--gold);font-size:18pt;font-weight:900}
+
+.field{display:grid;grid-template-columns:1.25in 1fr;gap:4pt 12pt;margin:6pt 0 10pt;font-size:10.5pt}
+.field dt{font-weight:700}
+.field dd{margin:0;color:var(--ink)}
+.field dd span{color:var(--soft)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14pt}
+.card{border:1pt solid var(--line);border-radius:10pt;padding:12pt 14pt;page-break-inside:avoid}
+.card h4{margin:0 0 4pt;font-size:11pt}
+.mock{border:1pt solid var(--line);border-radius:10pt;padding:12pt 14pt;background:var(--tint);margin:10pt 0;page-break-inside:avoid;font-size:10pt}
+.mock .row{display:flex;gap:6pt;flex-wrap:wrap;align-items:center}
+.mock .lbl{font-size:8.5pt;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-bottom:5pt;font-weight:700}
+.chk{display:inline-flex;align-items:center;gap:5pt}
+.chk i{width:10pt;height:10pt;border-radius:2pt;background:var(--red);display:inline-block;position:relative}
+.chk i:after{content:"";position:absolute;left:3pt;top:0.5pt;width:3pt;height:6pt;border:solid #fff;border-width:0 1.5pt 1.5pt 0;transform:rotate(45deg)}
+.foot{font-size:9pt;color:var(--soft);margin-top:18pt;border-top:1pt solid var(--line);padding-top:8pt}
+.nb{page-break-inside:avoid}
+@media screen{
+  html{background:#e9e4e3}
+  body{max-width:8.5in;margin:24px auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.12);padding-bottom:40px}
+  body>div:not(.cover){padding:0 .75in}
+  .cover{height:auto;min-height:0}
+  .section{margin-top:40px;padding-top:30px!important;border-top:6px solid var(--tint)}
+  .printbar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;text-align:center;padding:8px;font-size:10pt}
+  .printbar button{font:inherit;font-weight:700;background:var(--gold);border:0;border-radius:999px;padding:4px 14px;margin-left:10px;cursor:pointer}
+}
+@media screen and (max-width:700px){
+  body{margin:0;box-shadow:none}
+  body>div:not(.cover){padding:0 18px}
+  .cover-top,.cover-body{padding-left:22px!important;padding-right:22px!important}
+  .cover h1{font-size:34pt}
+  .links,.cols{grid-template-columns:1fr!important}
+  .flow{flex-direction:column}.flow .a{transform:rotate(90deg)}
+  .field{grid-template-columns:1fr}
+  .qrs{display:none}
+}
+@media print{.printbar{display:none}}
+</style>
+</head>
+<body>
+<div class="printbar">The Navigator · Owner's Guide<button onclick="print()">Print / Save PDF</button></div>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="brand"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="6"/><path d="M50 10 L60 50 L50 90 L40 50Z" fill="#fff"/><path d="M10 50 L50 41 L90 50 L50 59Z" fill="#F4B400"/></svg>The Navigator</div>
+    <h1>Your Website<br><i>Owner's Guide</i></h1>
+    <p class="sub">Everything you need to run your site, take bookings and keep your classes up to date. No tech skills needed.</p>
+  </div>
+  <div class="cover-body">
+    <h3>Keep these handy</h3>
+    <div class="links">
+      <div class="link"><div class="k">Your website</div><div class="v">thenavigatordc.github.io/the-navigator</div><div class="d">What your customers see. Share this link everywhere.</div></div>
+      <div class="link"><div class="k">Owner Login</div><div class="v">thenavigatordc.github.io/the-navigator/admin.html</div><div class="d">Where you change classes, prices, text and photos. Also linked at the very bottom of your website.</div></div>
+      <div class="link"><div class="k">Your bookings sheet</div><div class="v">"Navigator Bookings" in Google Drive</div><div class="d">Open drive.google.com while signed in as thenavigatordc@gmail.com.</div></div>
+      <div class="link"><div class="k">Your email</div><div class="v">thenavigatordc@gmail.com</div><div class="d">Every booking and request lands here. Customers' replies come here too.</div></div>
+    </div>
+    <div class="box tip" style="margin-top:16pt"><div class="t">Bookmark these</div><p>Save the website, Owner Login and the bookings sheet as bookmarks on your phone and computer so they're always one tap away.</p></div>
+    <div class="qrs">
+      <div class="qr"><img data-qr="https://thenavigatordc.github.io/the-navigator/" alt=""><span><b>Your website</b>Scan with your phone camera</span></div>
+      <div class="qr"><img data-qr="https://thenavigatordc.github.io/the-navigator/admin.html" alt=""><span><b>Owner Login</b>Scan to edit from your phone</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 1. HOW IT WORKS ============ -->
+<div>
+  <h2><span class="num">1</span>How it all works</h2>
+  <div class="rule"></div>
+  <p class="lead">Your business runs on three simple pieces. You'll use two of them, and you can forget the third one exists.</p>
+
+  <div class="cols">
+    <div class="card"><h4>🖥️ Owner Login <span style="color:var(--soft);font-weight:400">(you'll use this)</span></h4><p style="margin:0">Your control panel. Add classes, change times, prices, text and photos. Press <span class="btn y">Save Changes</span> and your website updates in about a minute.</p></div>
+    <div class="card"><h4>📋 Bookings sheet <span style="color:var(--soft);font-weight:400">(you'll use this)</span></h4><p style="margin:0">A Google Sheet that fills itself in. Every booking, consultation request and message becomes a new row. You can see spots left at a glance.</p></div>
+  </div>
+  <div class="card" style="margin-top:12pt"><h4>⚙️ GitHub <span style="color:var(--soft);font-weight:400">(you can ignore this)</span></h4><p style="margin:0">The free service that hosts your website behind the scenes. Owner Login talks to it for you, so you never need to open it. The one rare exception is in section 8.</p></div>
+
+  <h3>What happens when someone books a class</h3>
+  <div class="flow">
+    <div class="n"><b>They book</b>Pick a class on your site and fill in their name, email and phone</div>
+    <div class="a">›</div>
+    <div class="n"><b>It's saved</b>A new row appears in your bookings sheet</div>
+    <div class="a">›</div>
+    <div class="n"><b>Emails go out</b>You get the details. They get a confirmation from you.</div>
+    <div class="a">›</div>
+    <div class="n"><b>They pay</b>Through your Square link. Money goes to your Square account.</div>
+  </div>
+  <p>The website counts seats for you. When a class is full, it shows <b>Sold out</b> and nobody else can book it.</p>
+
+  <h3>When someone asks for a Private Navigation consultation</h3>
+  <p>They don't pick a date. They send a request with their phone number and best times to reach them. You get an email, it's saved in your sheet, and they get a note saying you'll be in touch. <b>You call or email them to set the day and time.</b></p>
+
+  <div class="box good"><div class="t">Good to know</div><p>All emails send from your own Gmail. When a customer replies, it comes straight to your inbox. When you reply to a booking email, it goes straight to the customer.</p></div>
+</div>
+
+<!-- ============ 2. EVERYDAY ROUTINE ============ -->
+<div class="section">
+  <h2><span class="num">2</span>Your everyday routine</h2>
+  <div class="rule"></div>
+  <p class="lead">This is 90% of what you'll ever do. Print this page and keep it by your desk.</p>
+
+  <table>
+    <tr><th style="width:38%">When this happens…</th><th>Do this</th></tr>
+    <tr><td><b>You get a "New booking" email</b></td><td>Nothing yet! It's already saved in your sheet and the customer already has their confirmation.</td></tr>
+    <tr><td><b>You see their payment in Square</b></td><td>In the sheet's <b>Bookings</b> tab, click their <b>Status</b> cell and pick <span class="pill p-green">Paid</span>.</td></tr>
+    <tr><td><b>You get a "Cancellation" email</b></td><td>Nothing! The customer cancelled with the link in their confirmation email. The sheet already says <span class="pill p-grey">Cancelled</span> and their seat is open again.</td></tr>
+    <tr><td><b>You get a "Refund request + cancellation" email</b></td><td>It's your call. If you approve, refund them in Square, then reply to the email to let them know. See section 7.</td></tr>
+    <tr><td><b>Someone asks you to cancel, or never pays</b></td><td>Change their Status to <span class="pill p-grey">Cancelled</span>. Their seat opens back up on the website right away.</td></tr>
+    <tr><td><b>You get a "Consultation request" email</b></td><td>Call or email them. Then mark them <span class="pill p-purple">Contacted</span>, and <span class="pill p-orange">Scheduled</span> once you've set a time.</td></tr>
+    <tr><td><b>You want to add new class dates</b></td><td>Owner Login › <span class="tab">Classes</span> › <span class="btn y">+ Add a Class</span>. See section 4.</td></tr>
+    <tr><td><b>You want to know how many seats are left</b></td><td>Open Owner Login, or the <b>Spots</b> tab in your sheet. Both update by themselves.</td></tr>
+    <tr><td><b>A class date has passed</b></td><td>Nothing. Past classes disappear from the website on their own.</td></tr>
+  </table>
+
+  <div class="box tip"><div class="t">Payment reminder</div><p>Booking holds the seat, but payment happens in Square. The confirmation email includes your Square link. Before class, glance at the sheet. Anyone still marked <span class="pill p-yellow">Booked</span> (not Paid) may need a friendly reminder.</p></div>
+</div>
+
+<!-- ============ 3. LOGGING IN ============ -->
+<div class="section">
+  <h2><span class="num">3</span>Logging in to Owner Login</h2>
+  <div class="rule"></div>
+  <p class="lead">Owner Login works on your phone, tablet or computer.</p>
+
+  <ol class="steps">
+    <li>Go to your website and scroll to the very bottom. Click <b>Owner login</b>. (Or use your bookmark or the QR code on the cover.)</li>
+    <li>The first time on a new device, it asks for <b>your website key</b>. That's a long password that starts with <code>github_pat_</code>. Paste it in.</li>
+    <li>Leave <b>"Keep me logged in on this device"</b> checked, and tap <span class="btn r">Log In</span>.</li>
+    <li>That's it. Next time you open Owner Login on that device, you'll go straight in.</li>
+  </ol>
+
+  <div class="box warn"><div class="t">Keep your key private</div><p>Your website key works like a password. Anyone who has it can change your website. Save it somewhere safe, like your phone's password manager or a note only you can see. Never text it or post it.</p></div>
+
+  <div class="box" style="background:var(--tint);border:1pt solid var(--line)">
+    <div class="t" style="color:var(--red)">Your website key</div>
+    <p style="font-size:10.5pt;margin:2pt 0 8pt">Your key is printed in your <b>private copy</b> of this guide, the one sent to you directly. It is left out of this online copy for safety.</p>
+    <p style="font-size:10pt;margin:0"><b>Never expires.</b> <span style="color:var(--soft)">You won't need to renew it. Section 8 is only for if it ever stops working.</span></p>
+  </div>
+  <p style="font-size:10pt;color:var(--soft)">Tip: copy and paste the key from your private copy rather than typing it.</p>
+
+  <h3>The tabs inside Owner Login</h3>
+  <table>
+    <tr><th style="width:30%">Tab</th><th>What it's for</th></tr>
+    <tr><td><span class="tab">Classes</span></td><td>Your class dates, times, locations and seat limits</td></tr>
+    <tr><td><span class="tab">Services &amp; Products</span></td><td>What you offer, prices, descriptions and Square payment links</td></tr>
+    <tr><td><span class="tab">Contact &amp; Email</span></td><td>The email that gets bookings, your phone number and social links</td></tr>
+    <tr><td><span class="tab">Page Text</span></td><td>The words on your home page, your About section, and your refund policy</td></tr>
+    <tr><td><span class="tab">Photos</span></td><td>Your top photo, About photo and photo reel</td></tr>
+  </table>
+
+  <div class="box tip"><div class="t">The golden rule</div><p>Nothing goes live until you press <span class="btn y">Save Changes</span> at the bottom of the screen. Changed your mind? Press <span class="btn g">Undo All</span> before saving. After saving, wait about <b>1 minute</b>, then refresh your website to see it.</p></div>
+</div>
+
+<!-- ============ 4. CLASSES ============ -->
+<div class="section">
+  <h2><span class="num">4</span>Adding &amp; changing classes</h2>
+  <div class="rule"></div>
+  <p class="lead">Everything about your class schedule lives on the Classes tab.</p>
+
+  <h3>Add a new class date</h3>
+  <ol class="steps">
+    <li>Open Owner Login and go to the <span class="tab">Classes</span> tab.</li>
+    <li>Tap <span class="btn y">+ Add a Class</span>. A new class appears, pre-filled with the time and place of your last one to save you typing.</li>
+    <li>Fill it in using the guide below.</li>
+    <li>Tap <span class="btn y">Save Changes</span>. In about a minute it's on your website and ready to book.</li>
+  </ol>
+
+  <dl class="field">
+    <dt>Class type</dt><dd>Which class this is (for example, Energetic Consultation Class). <span>This sets the name, price and Square link automatically.</span></dd>
+    <dt>Date</dt><dd>Pick the day.</dd>
+    <dt>Start / End</dt><dd>The class times.</dd>
+    <dt>Location name</dt><dd>For example, SalonCentric Pineville.</dd>
+    <dt>Street address</dt><dd><span>Optional.</span> Adds a "map" link for customers.</dd>
+    <dt>Spot limit</dt><dd>The most people who can book. <span>Leave empty for no limit.</span></dd>
+    <dt>Show spots left</dt><dd>Checked: customers see "12 spots left." Unchecked: they see no number, but the limit still works and it shows <b>Sold out</b> when full.</dd>
+    <dt>Note</dt><dd><span>Optional.</span> A short line like "Bring a friend."</dd>
+    <dt>No refunds within</dt><dd>How many days before this class cancellations become nonrefundable. <span>Leave empty to use your standard window (14 days).</span></dd>
+  </dl>
+
+  <div class="mock">
+    <div class="lbl">What you'll see under each class</div>
+    <div class="row"><span class="pill p-plain">5 booked</span><span class="pill p-green">15 of 20 spots left</span><span class="pill" style="background:#f5f4f1;color:var(--soft)">Customers see spots left</span></div>
+    <div class="row" style="margin-top:6pt"><span class="pill p-plain">20 booked</span><span class="pill p-red">Sold out</span><span class="pill" style="background:#f5f4f1;color:var(--soft)">Count hidden from customers</span></div>
+    <p style="margin:7pt 0 0;color:var(--soft)">Only you see the full "15 of 20." Customers only ever see how many are left, never your class size. Yellow means 3 or fewer left.</p>
+  </div>
+
+  <h3>Other handy buttons</h3>
+  <ul>
+    <li><span class="btn g">QR Code</span> makes a QR code that opens this class's booking form. Use it on a flyer for this one class.</li>
+    <li><span class="btn g">Duplicate</span> copies a class. Great for monthly classes: duplicate, change the date, save.</li>
+    <li><span class="btn r">Delete</span> removes a class. If people already booked it, let them know first. Their rows stay in your sheet.</li>
+  </ul>
+
+  <div class="box warn"><div class="t">Changing a class that has bookings</div><p>Fixing a typo or a time is fine, and existing bookings stay attached. If you move the <b>date</b>, email the people who booked (their names are in your sheet). The website doesn't tell them for you.</p></div>
+</div>
+
+<!-- ============ 5. SERVICES ============ -->
+<div class="section">
+  <h2><span class="num">5</span>Services, products &amp; Square</h2>
+  <div class="rule"></div>
+  <p class="lead">The <span class="tab">Services &amp; Products</span> tab controls the cards in the "What I Offer" section of your website.</p>
+
+  <h3>Add something new to sell</h3>
+  <ol class="steps">
+    <li><b>First, make a payment link in Square.</b> In your Square Dashboard, go to <b>Online › Payment links</b>, create a link with the name and price, and copy the link (it looks like <code>https://square.link/u/…</code>).</li>
+    <li>In Owner Login, open <span class="tab">Services &amp; Products</span> and tap <span class="btn y">+ Add a Service or Product</span>.</li>
+    <li>Choose the <b>Type</b> (see below), then fill in the name, tagline, price, length and description.</li>
+    <li>Paste your Square link into <b>Square payment link</b>. Tap <span class="btn g">Test Square link ↗</span> to make sure it opens the right payment page.</li>
+    <li>Tap <span class="btn y">Save Changes</span>.</li>
+  </ol>
+
+  <table>
+    <tr><th style="width:36%">Type</th><th>How customers use it</th></tr>
+    <tr><td><b>Class with dates</b></td><td>Customers pick a date, book, then pay. Add the dates on the Classes tab. <span style="color:var(--soft)">Example: Community Conversation</span></td></tr>
+    <tr><td><b>Product or service</b></td><td>A "Buy Now" button that goes straight to Square. No booking needed. <span style="color:var(--soft)">Example: a workbook or digital download</span></td></tr>
+    <tr><td><b>By consultation</b></td><td>Customers request a call first, and you set the day and time. <span style="color:var(--soft)">Example: Private Navigation</span></td></tr>
+  </table>
+
+  <div class="box tip"><div class="t">Where new things show up</div><p><b>Classes and consultations</b> appear in the "Work with me" section. <b>Products</b> get their own <b>Shop</b> area right below it, and a "Shop" link appears in your website's menu. A class type with no upcoming dates shows "Ask About Upcoming Dates" until you add a date. There's a <b>SAMPLE PRODUCT (delete me)</b> on your site so you can see how it looks. Delete it here whenever you're ready.</p></div>
+
+  <div class="box warn"><div class="t">Keep prices matching</div><p>The price on your website is just text. Square charges what the <b>Square link</b> says. If you change a price, change it in <b>both</b> places.</p></div>
+
+  <ul>
+    <li><b>Label on the card</b> adds a small badge like "Most popular" or "New." Leave it empty for none.</li>
+    <li>The <b>↑ ↓ arrows</b> change the order the cards appear on your site.</li>
+    <li><b>Delete</b> removes a service. If any class dates use it, remove those first.</li>
+  </ul>
+</div>
+
+<!-- ============ 6. TEXT, PHOTOS, CONTACT, QR ============ -->
+<div class="section">
+  <h2><span class="num">6</span>Words, photos &amp; contact info</h2>
+  <div class="rule"></div>
+
+  <h3><span class="tab">Page Text</span></h3>
+  <p>Change the headline, the intro at the top of your page, your About story and the "Invite Me to Speak" section. Type it just how you want it to read. Leave a blank line between paragraphs.</p>
+
+  <h3><span class="tab">Photos</span></h3>
+  <p>Tap <span class="btn g">Choose New Photo</span> under the top photo or About photo, pick a picture from your phone or computer, and tap <span class="btn y">Save Changes</span>. Photos are resized for you. Clear, well-lit photos of you work best, portrait or square.</p>
+
+  <h3>Photo reel</h3>
+  <p>A slideshow of your classes and events. It appears on your website (with a "Photos" link in the menu) once you add photos. It works great on phones, where people can swipe through.</p>
+  <ol class="steps">
+    <li>Go to <span class="tab">Photos</span> and scroll to <b>Photo Reel</b>.</li>
+    <li>Tap <span class="btn y">+ Add Photos</span> and pick one or several photos at once.</li>
+    <li>Add a caption if you like (for example, "Energetic Consultation Class, December").</li>
+    <li>Use <span class="btn g">← Earlier</span> and <span class="btn g">Later →</span> to change the order, <span class="btn g">Replace</span> to swap a photo, or <span class="btn r">Delete</span> to remove one.</li>
+    <li>Tap <span class="btn y">Save Changes</span>. Your reel updates in about a minute.</li>
+  </ol>
+  <p>To hide the reel without deleting your photos, uncheck <b>"Show the photo reel on my website."</b></p>
+
+  <h3><span class="tab">Page Text</span>: Refund Policy</h3>
+  <p>Set your <b>standard no-refund window</b> (14 days right now) and add any extra policy notes. Your policy shows on your website, when people book, on the cancel page, and in every confirmation email.</p>
+
+  <h3><span class="tab">Contact &amp; Email</span></h3>
+  <ul>
+    <li><b>Booking emails</b>: the address that gets every booking. Right now that's thenavigatordc@gmail.com.</li>
+    <li><b>Phone, Instagram, Facebook</b>: shown at the bottom of your site. Leave any empty to hide it.</li>
+  </ul>
+  <div class="box warn"><div class="t">Leave this one alone</div><p>The <b>Booking System</b> box with the long <code>script.google.com</code> address connects your website to your sheet. Don't change or delete it. If bookings ever stop working, tap <span class="btn g">Test Connection</span> there to check it.</p></div>
+
+  <h3>QR codes for flyers</h3>
+  <ol class="steps">
+    <li>In Owner Login, tap the <span class="btn g">QR Codes ↗</span> button in the <b>top-right corner</b>.</li>
+    <li>Choose what it should open: your home page, your class schedule, a specific class, or the consultation form.</li>
+    <li>Tap <b>Download PNG</b> and add it to your flyer, business card or slides. Test-scan it with your phone before printing.</li>
+  </ol>
+  <table>
+    <tr><th style="width:42%">Making a…</th><th>Use this QR code</th></tr>
+    <tr><td><b>General flyer, business card or banner</b></td><td><i>Home page</i> or <i>Class schedule</i>. It never needs to change, even when your classes change.</td></tr>
+    <tr><td><b>Flyer for one specific class</b></td><td>That class's own QR code. On the <span class="tab">Classes</span> tab, tap the class's <span class="btn g">QR Code</span> button. Scanning opens that class's booking form directly. Make a new one for each new class flyer.</td></tr>
+  </table>
+
+  <h3>Your Owner's Guide, anytime</h3>
+  <p>Tap the yellow <span class="btn y">Owner's Guide</span> button in the <b>top-right corner</b> of Owner Login. It shows a QR code you can scan with your phone to open this guide, plus a button to open it right there. (That online copy leaves out your website key for safety.)</p>
+</div>
+
+<!-- ============ 7. THE SHEET ============ -->
+<div class="section">
+  <h2><span class="num">7</span>Your bookings sheet</h2>
+  <div class="rule"></div>
+  <p class="lead">Find it in Google Drive as <b>"Navigator Bookings."</b> It has three tabs along the bottom.</p>
+
+  <div class="cols">
+    <div class="card"><h4>Bookings</h4><p style="margin:0">One row for every class booking, consultation request and message, newest at the bottom. Name, email, phone, class, date and their note are all here.</p></div>
+    <div class="card"><h4>Spots</h4><p style="margin:0">Your upcoming classes with <b>Spots left</b> right next to each name. Green is plenty, yellow is 3 or fewer, red is Sold out.</p></div>
+  </div>
+  <div class="card" style="margin-top:12pt"><h4>Key</h4><p style="margin:0">A cheat sheet explaining every status color. Check it anytime you forget what one means.</p></div>
+
+  <h3>The Status column</h3>
+  <p>Click any Status cell on the <b>Bookings</b> tab and pick from the dropdown. No typing needed.</p>
+  <table>
+    <tr><th style="width:24%">Status</th><th style="width:40%">Means</th><th>Use it when</th></tr>
+    <tr><td><span class="pill p-yellow">Booked</span></td><td>Seat reserved, not paid yet</td><td>Set automatically</td></tr>
+    <tr><td><span class="pill p-green">Paid</span></td><td>Payment received</td><td>You see it in Square</td></tr>
+    <tr><td><span class="pill p-grey">Cancelled</span></td><td>Frees up the seat on your website</td><td>They cancel, or never pay</td></tr>
+    <tr><td><span class="pill p-blue">New</span></td><td>Consultation request or message just came in</td><td>Set automatically</td></tr>
+    <tr><td><span class="pill p-purple">Contacted</span></td><td>You reached out</td><td>After you call, text or email</td></tr>
+    <tr><td><span class="pill p-orange">Scheduled</span></td><td>Day and time are set</td><td>After you book the session</td></tr>
+    <tr><td><span class="pill p-green">Done</span></td><td>Finished</td><td>Session or reply complete</td></tr>
+  </table>
+
+  <h3>Cancellations &amp; refunds</h3>
+  <p>Every confirmation email has a cancellation link. When a customer uses it:</p>
+  <ul>
+    <li>Their Status changes to <span class="pill p-grey">Cancelled</span> by itself, and their seat opens back up on your website.</li>
+    <li>The <b>Cancellation</b> column (far right of the Bookings tab) says when they cancelled, whether they asked for a refund, and their reason.</li>
+    <li>You get an email. They get a confirmation too.</li>
+  </ul>
+  <p><b>Inside the no-refund window</b> (14 days unless you changed it), the cancel page tells them it's nonrefundable and they can't request a refund. <b>Earlier than that</b>, they can request one, and you decide. To approve, refund them in Square. The <b>Booking code</b> column is what makes their cancel link work, so leave it alone.</p>
+
+  <div class="box warn"><div class="t">Please don't…</div>
+    <ul>
+      <li>rename the tabs (Bookings, Spots, Key) or the sheet's columns</li>
+      <li>delete the top header row, or move columns around</li>
+      <li>type in the Spots tab, since it rebuilds itself</li>
+      <li>edit or delete the Booking code column</li>
+      <li>delete the sheet, or the "Navigator Booking System" project in Google Drive</li>
+    </ul>
+    <p>To cancel someone, change their Status. Don't delete the row. If you delete something by accident, use <b>File › Version history</b> in the sheet to get it back.</p>
+  </div>
+  <div class="box tip"><div class="t">It's fine to…</div><p>sort or filter the Bookings tab, add colors, add your own notes in empty columns past the Cancellation column, or open it on the Google Sheets phone app.</p></div>
+</div>
+
+<!-- ============ 8. GITHUB ============ -->
+<div class="section">
+  <h2><span class="num">8</span>GitHub: the only time you'll need it</h2>
+  <div class="rule"></div>
+  <p class="lead">GitHub hosts your website for free. Owner Login handles it for you, so normally you never open it. Your key never expires, so you'll probably never need GitHub at all. The one exception: <b>making a new key if your old one ever stops working</b>, for example if it gets deleted or you think someone else has it.</p>
+
+  <h3>How you'll know it's time</h3>
+  <p>When you press Save Changes, Owner Login says <i>"Your key has expired or was removed,"</i> or at login it says <i>"That key didn't work."</i> First, make sure you pasted the whole key from section 3. If it still doesn't work, make a new one. Your website keeps running fine the whole time. You just can't make changes until you have a working key.</p>
+
+  <h3>Make a new key (about 3 minutes)</h3>
+  <ol class="steps">
+    <li>Go to <b>github.com</b> and sign in with your website's GitHub account (username <b>thenavigatordc</b>).</li>
+    <li>Go to <b>github.com/settings/personal-access-tokens/new</b>. (On the Owner Login page, the link <i>"How do I get my website key?"</i> takes you there too.)</li>
+    <li><b>Token name:</b> type <i>Website editor</i>. <b>Expiration:</b> choose <i>No expiration</i>.</li>
+    <li><b>Repository access:</b> choose <i>Only select repositories</i>, then pick <b>the-navigator</b>.</li>
+    <li><b>Permissions:</b> under <i>Repository permissions</i>, find <b>Contents</b> and set it to <i>Read and write</i>.</li>
+    <li>Click <b>Generate token</b> at the bottom, then copy the key it shows you. It's only shown once, so save it somewhere safe right away.</li>
+    <li>In Owner Login, tap <span class="btn g">Log Out</span>, paste the new key, and tap <span class="btn r">Log In</span>.</li>
+  </ol>
+  <p>Do this on each device you use (phone, computer). Then write your new key in section 3 in place of the old one.</p>
+
+  <div class="box warn"><div class="t">In GitHub, please never…</div>
+    <ul>
+      <li>delete or rename the <b>the-navigator</b> repository. That would take your website offline.</li>
+      <li>change the Settings › Pages options</li>
+      <li>delete or edit files directly. Use Owner Login instead.</li>
+    </ul>
+  </div>
+  <div class="box tip"><div class="t">Emails from GitHub</div><p>You may occasionally get emails from GitHub about sign-ins or security. You can usually just read and archive them. If GitHub ever says your key was revoked or removed, follow the steps above.</p></div>
+</div>
+
+<!-- ============ 9. TROUBLESHOOTING ============ -->
+<div class="section">
+  <h2><span class="num">9</span>If something seems off</h2>
+  <div class="rule"></div>
+
+  <table>
+    <tr><th style="width:38%">Problem</th><th>Try this</th></tr>
+    <tr><td><b>I saved, but the website looks the same</b></td><td>Wait a full minute, then refresh. On a phone, pull down to refresh. Still old? Close the browser tab and open your site again.</td></tr>
+    <tr><td><b>My new class isn't showing</b></td><td>Check the date isn't in the past and that you pressed Save Changes. Then refresh after a minute.</td></tr>
+    <tr><td><b>"That key didn't work" / "key has expired"</b></td><td>Re-paste the full key from section 3. Still failing? Make a new key (section 8).</td></tr>
+    <tr><td><b>A customer says booking gave an error</b></td><td>In Owner Login › Contact &amp; Email, tap <span class="btn g">Test Connection</span>. Ask them to try again in a few minutes, or book them yourself by adding a row to the sheet.</td></tr>
+    <tr><td><b>I'm not getting booking emails</b></td><td>Check your Spam and Promotions folders. If you find one there, mark it <b>Not spam</b>. Also check the email on the Contact &amp; Email tab.</td></tr>
+    <tr><td><b>A customer didn't get their confirmation</b></td><td>Ask them to check spam. They may have typed their email wrong, so compare it with the sheet. You can always reply to your booking email to reach them.</td></tr>
+    <tr><td><b>Spots left looks wrong</b></td><td>Cancelled people must be set to <span class="pill p-grey">Cancelled</span> to free their seat. Any other status keeps the seat taken.</td></tr>
+    <tr><td><b>A customer paid but isn't in the sheet</b></td><td>They may have paid through Square without booking. Add them yourself, or ask them to book on the site.</td></tr>
+    <tr><td><b>A customer lost their cancel link</b></td><td>Cancel them yourself: set their Status to <span class="pill p-grey">Cancelled</span>. Or forward them their confirmation email.</td></tr>
+    <tr><td><b>I made a mistake before saving</b></td><td>Tap <span class="btn g">Undo All</span>.</td></tr>
+    <tr><td><b>I saved a mistake</b></td><td>Just fix it in Owner Login and save again.</td></tr>
+  </table>
+
+  <div class="box good nb"><div class="t">You can't break it</div><p>Owner Login checks your work before saving and warns you about anything missing. If something looks wrong, you can always fix it and save again. Your bookings are kept safely in your sheet the whole time.</p></div>
+
+  <div class="foot">The Navigator · Owner's Guide · Updated November 2026</div>
+</div>
+
+<script src="../js/qrcode.js"></script>
+<script>
+document.querySelectorAll("img[data-qr]").forEach(function (img) {
+  var qr = qrcode(0, "M"); qr.addData(img.dataset.qr); qr.make();
+  var n = qr.getModuleCount(), q = 2, s = n + q * 2, d = "";
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + q) + " " + (r + q) + "h1v1h-1z";
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '"/></svg>');
+});
+</script>
+</body>
+</html>
