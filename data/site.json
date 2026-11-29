@@ -102,6 +102,19 @@
   "gallery": {
     "show": true,
     "title": "",
-    "items": []
+    "items": [
+      {
+        "src": "images/reel/reel-1795992020338-0.jpg",
+        "caption": ""
+      },
+      {
+        "src": "images/reel/reel-1795992022128-1.jpg",
+        "caption": ""
+      },
+      {
+        "src": "images/reel/reel-1795992023300-2.jpg",
+        "caption": ""
+      }
+    ]
   }
 }
