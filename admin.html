@@ -105,7 +105,21 @@
     .ask{background:#fff;border-radius:14px;border-top:6px solid var(--red);padding:24px;width:min(460px,100%);box-shadow:0 30px 80px rgba(0,0,0,.4)}
     .ask p{margin:0 0 18px;white-space:pre-line;font-weight:600}
     .ask-btns{display:flex;justify-content:flex-end;gap:8px}
-    @media(max-width:700px){.grid2,.grid3,.photos{grid-template-columns:1fr}.login{padding:24px}}
+    /* photo reel manager */
+    .reel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:14px}
+    .reel-item{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px}
+    .reel-item .thumb{position:relative}
+    .reel-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee;display:block}
+    .reel-item .num{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-weight:700;border-radius:999px;font-size:.8rem;padding:.1em .6em}
+    .reel-item .new{position:absolute;top:6px;right:6px;background:var(--yellow);color:var(--ink);font-weight:700;border-radius:999px;font-size:.75rem;padding:.1em .6em}
+    .reel-item input{margin-top:0;font-size:.92rem;padding:.45em .6em}
+    .reel-item .row{display:flex;gap:6px;flex-wrap:wrap}
+    .reel-item .row .btn{flex:1;padding:.4em .5em;white-space:nowrap;font-size:.74rem}
+    .guide-qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center}
+    .guide-qr img{width:200px;height:200px;border:6px solid var(--yellow);border-radius:12px;background:#fff;padding:6px;image-rendering:pixelated}
+    .guide-qr ul{padding-left:1.1em;margin:.4em 0 1em}
+    .ask.wide{width:min(640px,100%)}
+    @media(max-width:700px){.grid2,.grid3,.photos,.guide-qr{grid-template-columns:1fr}.login{padding:24px}.guide-qr img{margin:auto}}
   </style>
 </head>
 <body>
@@ -142,12 +156,12 @@
       <ol>
         <li>Sign in to <b>github.com</b> with the account that holds this website.</li>
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">this page to create a key</a>.</li>
-        <li><b>Token name:</b> type <i>Website editor</i>. <b>Expiration:</b> choose the longest option.</li>
+        <li><b>Token name:</b> type <i>Website editor</i>. <b>Expiration:</b> choose <i>No expiration</i>.</li>
         <li><b>Repository access:</b> choose <i>Only select repositories</i> and pick this website's repository.</li>
         <li><b>Permissions → Repository permissions → Contents:</b> set to <i>Read and write</i>.</li>
         <li>Click <b>Generate token</b>, copy it, and paste it above. Keep it private, like a password.</li>
       </ol>
-      <p class="small muted" style="margin:.6em 0 0">When the key expires, repeat these steps to make a new one.</p>
+      <p class="small muted" style="margin:.6em 0 0">If your key ever stops working, repeat these steps to make a new one.</p>
     </details>
 
     <p class="small" style="margin:.4rem 0 0"><a href="index.html">← Back to website</a>
@@ -166,6 +180,7 @@
       <div class="top-actions">
         <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">View Site ↗</a>
         <a class="btn btn-ghost btn-sm" href="qr.html" target="_blank" rel="noopener">QR Codes ↗</a>
+        <button class="btn btn-yellow btn-sm" id="guideBtn" type="button">Owner's Guide</button>
         <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log Out</button>
       </div>
     </div>
@@ -271,6 +286,15 @@
         <h2>Invite Me to Speak</h2>
         <label class="f">Intro text <textarea rows="3" data-bind="text.speakingIntro"></textarea></label>
       </div>
+      <div class="panel">
+        <h2>Refund Policy</h2>
+        <p class="small muted">Shown on your website, when people book, on the cancel page, and in every confirmation email. Customers cancel with the link in their confirmation email.</p>
+        <div class="grid2">
+          <label class="f">Standard no-refund window (days) <span class="hint">Cancellations this close to a class are nonrefundable. Usually 14. You can change it for one class on the Classes tab.</span><input type="number" min="0" step="1" data-bind="site.refundDays" placeholder="14"></label>
+          <div class="small muted" style="padding-top:6px" id="policyPreview"></div>
+        </div>
+        <label class="f">Extra policy notes <span class="hint">Optional. Added under the policy on your website.</span><textarea rows="3" data-bind="text.refundNote"></textarea></label>
+      </div>
     </section>
 
     <!-- PHOTOS -->
@@ -293,6 +317,15 @@
           </div>
         </div>
       </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Photo Reel</h2><p class="muted small">A slideshow of your classes and events. It shows on your website once you add photos. Photos play in this order.</p></div>
+          <label class="btn btn-yellow">+ Add Photos<input type="file" accept="image/*" multiple id="reelAdd" class="hidden"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="reelShow"> Show the photo reel on my website</label>
+        <label class="f">Title above the reel <span class="hint">Optional</span><input id="reelTitleIn" placeholder="Moments from my classes &amp; events"></label>
+        <div id="reelList"></div>
+      </div>
     </section>
   </main>
 
@@ -308,6 +341,27 @@
 </div>
 
 <div class="toast hidden" id="toast" role="status"></div>
+<div class="ask-wrap hidden" id="guideWrap">
+  <div class="ask wide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">Owner's Guide</h2>
+    <div class="guide-qr">
+      <img id="guideQr" alt="QR code that opens the Owner's Guide">
+      <div>
+        <p style="font-weight:400;margin:0 0 .5em">Step-by-step help for running your website and bookings sheet.</p>
+        <ul class="small">
+          <li>Scan the code with your phone camera to open the guide on your phone.</li>
+          <li>Or click <b>Open the Guide</b> to read it here.</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-red btn-sm" id="guideOpen" href="#" target="_blank" rel="noopener">Open the Guide ↗</a>
+          <button class="btn btn-ghost btn-sm" id="guideDl" type="button">Download QR</button>
+        </div>
+        <p class="small muted" id="guideUrl" style="word-break:break-all;margin:.8em 0 0"></p>
+      </div>
+    </div>
+    <div class="ask-btns" style="margin-top:14px"><button class="btn btn-ghost" id="guideClose" type="button">Close</button></div>
+  </div>
+</div>
 <div class="ask-wrap hidden" id="askWrap">
   <div class="ask" role="dialog" aria-modal="true" aria-labelledby="askMsg">
     <p id="askMsg"></p>
@@ -315,6 +369,7 @@
   </div>
 </div>
 
+<script src="js/qrcode.js"></script>
 <script>
 (function () {
   "use strict";
@@ -442,6 +497,7 @@
   /* ---------- editor ---------- */
   function startEditor(d) {
     d.site ||= {}; d.text ||= {}; d.photos ||= {}; d.services ||= {}; d.classes ||= [];
+    d.gallery ||= { show: true, title: "", items: [] }; d.gallery.items ||= [];
     data = d; saved = JSON.stringify(d);
     $("#loginView").classList.add("hidden");
     $("#appView").classList.remove("hidden");
@@ -450,7 +506,7 @@
   }
 
   function renderAll() {
-    renderBinds(); renderClasses(); renderServices(); renderPhotos(); updateDirty();
+    renderBinds(); renderClasses(); renderServices(); renderPhotos(); renderReelAdmin(); renderPolicyPreview(); updateDirty();
   }
 
   // simple text fields bound with data-bind="section.key"
@@ -501,6 +557,7 @@
       <div class="cls-top">
         <div class="cls-title">${esc(svc.name || "Class")}<small>${esc(pretty(c.date))}${c.time ? " · " + esc(c.time) : ""}</small></div>
         <div class="cls-btns">
+          <button class="btn btn-ghost btn-sm" type="button" data-act="qr" title="Make a QR code that opens this class's booking form">QR Code</button>
           <button class="btn btn-ghost btn-sm" type="button" data-act="dup">Duplicate</button>
           <button class="btn btn-danger btn-sm" type="button" data-act="del">Delete</button>
         </div>
@@ -522,7 +579,10 @@
           <label class="f">Spot limit <span class="hint">Leave empty for no limit</span><input type="number" min="1" step="1" data-k="capacity" value="${esc(c.capacity ?? "")}" placeholder="e.g. 12"></label>
           <label class="check" style="margin-top:-4px"><input type="checkbox" data-k="showSpots" ${c.showSpots === false ? "" : "checked"}> Show spots left on the website</label>
         </div>
-        <label class="f">Note <span class="hint">Optional, e.g. “Bring a friend”</span><input data-k="note" value="${esc(c.note)}"></label>
+        <div>
+          <label class="f">Note <span class="hint">Optional, e.g. “Bring a friend”</span><input data-k="note" value="${esc(c.note)}"></label>
+          <label class="f">No refunds within (days) <span class="hint">Leave empty to use your standard ${stdDays()} days</span><input type="number" min="0" step="1" data-k="refundDays" value="${esc(c.refundDays ?? "")}" placeholder="${stdDays()}"></label>
+        </div>
       </div>
       <div class="spots-box" data-spots>${bookedLine(c)}</div>
     </div>`;
@@ -594,6 +654,12 @@
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const i = +b.closest(".cls").dataset.i, c = data.classes[i];
+    if (b.dataset.act === "qr") {
+      if (!c.date) { toast("Pick a date for this class first.", true); return; }
+      if (isDirty()) toast("Tip: click Save Changes first so this QR code works on the live site.");
+      window.open("qr.html?target=" + encodeURIComponent("book-" + c.id), "_blank", "noopener");
+      return;
+    }
     if (b.dataset.act === "del") {
       if (!(await ask(`Delete ${data.services[c.service]?.name || "this class"} on ${pretty(c.date)}?`, { ok: "Delete" }))) return;
       data.classes.splice(i, 1);
@@ -705,6 +771,97 @@
     renderClasses();
   });
 
+  /* ---------- refund policy ---------- */
+  function stdDays() { const n = parseInt(data.site.refundDays, 10); return n >= 0 ? n : 14; }
+  function renderPolicyPreview() {
+    const d = stdDays();
+    $("#policyPreview").innerHTML = `<b>Customers will read:</b> “Cancellations made within ${d} days of the class are nonrefundable. Refund requests made more than ${d} days before the class are reviewed and approved at my discretion.”`;
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target.dataset.bind === "site.refundDays") { renderPolicyPreview(); $$('[data-k="refundDays"]').forEach((x) => (x.placeholder = stdDays())); }
+  });
+
+  /* ---------- photo reel ---------- */
+  const gal = () => (data.gallery ||= { show: true, title: "", items: [] });
+  function renderReelAdmin() {
+    const g = gal(); g.items ||= [];
+    $("#reelShow").checked = g.show !== false;
+    $("#reelTitleIn").value = g.title || "";
+    const n = g.items.length;
+    $("#reelList").innerHTML = n ? `<div class="reel-grid">${g.items.map((x, i) => `
+      <div class="reel-item" data-r="${i}">
+        <div class="thumb"><img src="${esc(x._pending || x.src)}" alt=""><span class="num">${i + 1}</span>${x._pending ? '<span class="new">Not saved yet</span>' : ""}</div>
+        <input data-rk="caption" value="${esc(x.caption || "")}" placeholder="Caption (optional)">
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" type="button" data-ract="up" ${i === 0 ? "disabled" : ""} aria-label="Move earlier">← Earlier</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-ract="down" ${i === n - 1 ? "disabled" : ""} aria-label="Move later">Later →</button>
+        </div>
+        <div class="row">
+          <label class="btn btn-ghost btn-sm">Replace<input type="file" accept="image/*" data-rreplace class="hidden"></label>
+          <button class="btn btn-danger btn-sm" type="button" data-ract="del">Delete</button>
+        </div>
+      </div>`).join("")}</div>` : '<div class="empty">No reel photos yet. Click <b>+ Add Photos</b> to choose some from your phone or computer. You can pick several at once.</div>';
+  }
+  $("#reelShow").addEventListener("change", (e) => { gal().show = e.target.checked; updateDirty(); });
+  $("#reelTitleIn").addEventListener("input", (e) => { gal().title = e.target.value; updateDirty(); });
+  $("#reelAdd").addEventListener("change", async (e) => {
+    const files = [...e.target.files]; e.target.value = "";
+    let added = 0;
+    for (const f of files) {
+      try { gal().items.push({ src: "", caption: "", _pending: await resizeImage(f, 1600) }); added++; }
+      catch (err) { toast(err.message, true); }
+    }
+    if (added) { if (gal().show === undefined) gal().show = true; renderReelAdmin(); updateDirty(); toast(`${added} photo${added === 1 ? "" : "s"} added. Click Save Changes to publish.`); }
+  });
+  document.addEventListener("input", (e) => {
+    const it = e.target.closest("[data-r]"); if (!it || !e.target.dataset.rk) return;
+    gal().items[+it.dataset.r][e.target.dataset.rk] = e.target.value; updateDirty();
+  });
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-rreplace]")) return;
+    const it = e.target.closest("[data-r]"), f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { gal().items[+it.dataset.r]._pending = await resizeImage(f, 1600); renderReelAdmin(); updateDirty(); }
+    catch (err) { toast(err.message, true); }
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-ract]"); if (!b) return;
+    const items = gal().items, i = +b.closest("[data-r]").dataset.r;
+    if (b.dataset.ract === "up" && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+    else if (b.dataset.ract === "down" && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+    else if (b.dataset.ract === "del") {
+      if (!(await ask("Remove this photo from your reel?", { ok: "Delete" }))) return;
+      items.splice(i, 1);
+    }
+    renderReelAdmin(); updateDirty();
+  });
+
+  /* ---------- owner's guide (SOP) + its QR code ---------- */
+  const GUIDE_PATH = "docs/owners-guide.html";
+  function guideUrl() {
+    const base = location.protocol.startsWith("http") ? location.href.replace(/admin\.html.*$/, "") : String(data?.site?.siteUrl || "");
+    return (base.endsWith("/") ? base : base + "/") + GUIDE_PATH;
+  }
+  function qrSvg(text) {
+    const qr = qrcode(0, "M"); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(), q = 4, size = n + q * 2; let path = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + q} ${r + q}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#141414"/></svg>`;
+  }
+  $("#guideBtn").addEventListener("click", () => {
+    const url = guideUrl(), src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrSvg(url));
+    const box = $("#guideWrap"); box.classList.remove("hidden");
+    $("#guideQr").src = src; $("#guideOpen").href = url; $("#guideUrl").textContent = url;
+    $("#guideDl").onclick = () => {
+      const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 1000;
+        const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, 0, 0, 1000, 1000);
+        const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "owners-guide-qr.png"; a.click(); };
+      img.src = src;
+    };
+    $("#guideClose").focus();
+  });
+  $("#guideClose").addEventListener("click", () => $("#guideWrap").classList.add("hidden"));
+  $("#guideWrap").addEventListener("click", (e) => { if (e.target.id === "guideWrap") $("#guideWrap").classList.add("hidden"); });
+
   /* ---------- photos ---------- */
   function renderPhotos() {
     $("#pHero").src = pendingPhotos.hero || data.photos.hero || "images/danitra-blazer.jpg";
@@ -759,9 +916,11 @@
       const s = data.services[c.service];
       if (!s || kindOf(c.service, s) !== "class") problems.push(`The class on ${pretty(c.date)} needs a class type.`);
       if (c.capacity !== "" && c.capacity != null && !(parseInt(c.capacity, 10) > 0)) problems.push(`The class on ${pretty(c.date)}: the spot limit should be a number like 12, or empty.`);
+      if (c.refundDays !== "" && c.refundDays != null && !(parseInt(c.refundDays, 10) >= 0)) problems.push(`The class on ${pretty(c.date)}: "No refunds within" should be a number of days like 14, or empty.`);
     });
     if (data.site.bookingApi && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(String(data.site.bookingApi).trim())) problems.push("The booking system address should start with https://script.google.com/ and end with /exec.");
     if (data.site.ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.site.ownerEmail)) problems.push("The booking email doesn't look like an email address.");
+    if (data.site.refundDays !== "" && data.site.refundDays != null && !(parseInt(data.site.refundDays, 10) >= 0)) problems.push("Refund Policy: the standard window should be a number of days like 14.");
     return problems;
   }
 
@@ -769,7 +928,7 @@
     const problems = validate();
     if (problems.length) { await ask("Please fix these before saving:\n\n• " + problems.join("\n• "), { cancel: "" }); return; }
     data.classes.forEach((c) => { if (!c.id) c.id = makeId(c); });
-    if (demo) { saved = JSON.stringify(data); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); updateDirty(); toast("Preview mode: looks good! (Nothing was actually saved.)"); return; }
+    if (demo) { (data.gallery?.items || []).forEach((it) => { if (it._pending) { it.src = it._pending; delete it._pending; } }); saved = JSON.stringify(data); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); renderReelAdmin(); updateDirty(); toast("Preview mode: looks good! (Nothing was actually saved.)"); return; }
 
     const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
     try {
@@ -780,13 +939,23 @@
         data.photos[slot] = path;
         delete pendingPhotos[slot];
       }
+      // 1b) upload new or replaced reel photos
+      const items = (data.gallery && data.gallery.items) || [];
+      for (let n = 0; n < items.length; n++) {
+        const it = items[n]; if (!it._pending) continue;
+        btn.textContent = `Uploading photo ${n + 1}…`;
+        const path = `images/reel/reel-${Date.now()}-${n}.jpg`;
+        await gh(filePath(path), { method: "PUT", body: JSON.stringify({ message: "Add photo reel picture (site editor)", content: it._pending.split(",")[1] }) });
+        it.src = path; delete it._pending;
+      }
+      btn.textContent = "Saving…";
       // 2) save content
       const res = await gh(filePath(DATA_PATH), {
         method: "PUT",
         body: JSON.stringify({ message: "Update website content (site editor)", content: b64encode(JSON.stringify(data, null, 2) + "\n"), sha }),
       });
       sha = res.content.sha; saved = JSON.stringify(data);
-      renderPhotos(); updateDirty();
+      renderPhotos(); renderReelAdmin(); updateDirty();
       toast("Saved! The website will update in about a minute.");
     } catch (err) {
       console.error(err);

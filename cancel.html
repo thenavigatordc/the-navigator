@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cancel a Reservation | The Navigator</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23B5121B'/%3E%3Cpath d='M50 14 L58 50 L50 86 L42 50Z' fill='%23fff'/%3E%3Cpath d='M14 50 L50 43 L86 50 L50 57Z' fill='%23F4B400'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=6">
+  <style>
+    body{background:var(--tint)}
+    .cancel-wrap{width:min(620px,100% - 32px);margin:48px auto 80px}
+    .cancel-wrap .card{padding:32px}
+    .booking-box{background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 1.2rem}
+    .booking-box h2{font-size:1.6rem;margin:0 0 .3em}
+    .booking-box p{margin:0;color:var(--muted)}
+    .policy-box{border-left:4px solid var(--gold);background:#FFF8DB;border-radius:6px;padding:12px 14px;margin:0 0 1.2rem;font-size:.95rem}
+    .policy-box.no{border-left-color:var(--red);background:var(--red-soft)}
+    .policy-box strong{display:block;margin-bottom:.2em}
+    .check-line{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important}
+    .check-line input{width:20px!important;height:20px;margin:2px 0 0!important;flex:none;accent-color:var(--red)}
+    .state{text-align:center;padding:10px 0}
+    .state .icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:1.6rem;font-weight:700;color:#fff;background:var(--red)}
+    .state .icon.ok{background:#1E6B3A}
+    .muted{color:var(--muted)}
+    .loading{color:var(--muted);text-align:center;padding:30px 0}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="index.html" class="logo" aria-label="The Navigator, home">
+      <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M50 12 L58 50 L50 88 L42 50Z" fill="currentColor"/>
+        <path d="M12 50 L50 43 L88 50 L50 57Z" fill="var(--gold)"/>
+      </svg>
+      <span class="logo-text">The Navigator<small>Danitra Culp</small></span>
+    </a>
+  </div>
+</header>
+
+<main class="cancel-wrap">
+  <p class="eyebrow">Your reservation</p>
+  <div class="card" id="view"><p class="loading">Looking up your reservation…</p></div>
+  <p class="muted" style="text-align:center;margin-top:18px;font-size:.92rem"><a href="index.html">← Back to the website</a></p>
+</main>
+
+<script>
+(async function () {
+  "use strict";
+  const view = document.getElementById("view");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const code = new URLSearchParams(location.search).get("b") || "";
+  let API = "", EMAIL = "";
+
+  function show(html) { view.innerHTML = html; }
+  function problem(msg) {
+    show(`<div class="state"><div class="icon">!</div><h2 style="font-size:1.7rem">Something's not right</h2>
+      <p>${esc(msg)}</p>${EMAIL ? `<p class="muted">You can also email me at <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>.</p>` : ""}</div>`);
+  }
+  const summary = (b) => `<div class="booking-box"><h2>${esc(b.className)}</h2><p>${esc(b.date)}${b.time ? " · " + esc(b.time) : ""}${b.location ? " · " + esc(b.location) : ""}</p></div>`;
+
+  try {
+    const site = await fetch("data/site.json?v=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+    API = String(site.site?.bookingApi || "").trim();
+    EMAIL = String(site.site?.ownerEmail || "").trim();
+  } catch (e) { /* handled below */ }
+  if (!API) return problem("Online cancellation isn't available right now. Please reply to your confirmation email and I'll take care of it.");
+  if (!/^[a-f0-9]{32}$/.test(code)) return problem("This cancellation link looks incomplete. Please open the link straight from your confirmation email.");
+
+  let b;
+  try {
+    const out = await fetch(API + "?action=lookup&b=" + encodeURIComponent(code) + "&t=" + Date.now()).then((r) => r.json());
+    if (!out.ok) return problem(out.message || "I couldn't find that reservation.");
+    b = out.booking;
+  } catch (e) { return problem("I couldn't reach my booking system. Please check your connection and try again."); }
+
+  if (b.cancelled) {
+    return show(`${summary(b)}<div class="state"><div class="icon ok">✓</div><h2 style="font-size:1.7rem">Already cancelled</h2>
+      <p>This reservation has already been cancelled. There's nothing else you need to do.</p></div>`);
+  }
+  if (b.past) {
+    return show(`${summary(b)}<div class="state"><div class="icon">!</div><h2 style="font-size:1.7rem">This class has passed</h2>
+      <p>It can't be cancelled online anymore. Please reply to your confirmation email if you have questions.</p></div>`);
+  }
+
+  const days = b.daysUntil;
+  const when = days === null ? "" : days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  const policyBox = b.refundable
+    ? `<div class="policy-box"><strong>You're eligible to request a refund</strong>
+        ${when ? `This class is ${when}, which is more than ${b.refundDays} days away. ` : ""}Refund requests are reviewed and approved at my discretion.</div>
+       <label class="check-line"><input type="checkbox" name="refund"> I'd like to request a refund</label>`
+    : `<div class="policy-box no"><strong>This cancellation is nonrefundable</strong>
+        This class is ${esc(when)}. Cancellations made within ${b.refundDays} days of the class are nonrefundable.</div>
+       <label class="check-line"><input type="checkbox" name="agree" required> I understand this cancellation is nonrefundable</label>`;
+
+  show(`<h1 style="font-size:2rem;margin-bottom:.4em">Hi ${esc(b.first)}, need to cancel?</h1>
+    ${summary(b)}
+    <form class="form" id="cancelForm" novalidate>
+      ${policyBox}
+      <label>Reason for cancelling <span class="opt">Optional</span><textarea name="reason" rows="3" maxlength="500"></textarea></label>
+      <button class="btn btn-red btn-block" type="submit">Cancel My Reservation</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="muted" style="font-size:.88rem;margin:.8rem 0 0"><strong>Refund policy:</strong> ${esc(b.policy)}</p>
+    </form>`);
+
+  const form = document.getElementById("cancelForm");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = form.querySelector(".form-status");
+    if (form.elements.agree && !form.elements.agree.checked) { st.className = "form-status err"; st.textContent = "Please check the box to confirm."; return; }
+    const btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "Cancelling…"; st.textContent = "";
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: "cancel", code, refund: !!(form.elements.refund && form.elements.refund.checked), reason: form.elements.reason.value }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.message || "That didn't go through.");
+      show(`${summary(b)}<div class="state"><div class="icon ok">✓</div><h2 style="font-size:1.7rem">Your reservation is cancelled</h2>
+        <p>${out.refundRequested ? "I received your refund request and will review it personally. I'll be in touch soon." : "Your seat has been released."}</p>
+        <p class="muted">A confirmation is on its way to your email. I hope to see you at a future class.</p>
+        <a class="btn btn-ghost" href="index.html#classes">See upcoming classes</a></div>`);
+    } catch (err) {
+      st.className = "form-status err"; st.textContent = String(err.message || err) + " Please try again, or reply to your confirmation email.";
+      btn.disabled = false; btn.textContent = "Cancel My Reservation";
+    }
+  });
+})();
+</script>
+</body>
+</html>

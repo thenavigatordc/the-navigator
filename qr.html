@@ -47,7 +47,10 @@
         <option value="#9B0C22">Deep red</option>
       </select>
     </label>
-    <p class="tip">💡 Tip: download the <b>SVG</b> for printing — it stays perfectly sharp at any size. Always test-scan with your phone before printing a batch.</p>
+    <p class="tip"><b>Which QR code should I use?</b><br>
+      • <b>General flyers, business cards, banners:</b> use <i>Home page</i> or <i>Class schedule</i>. These never need to change, even when your classes change.<br>
+      • <b>A flyer for one specific class:</b> choose that class (“Book: …”). Scanning opens that class's booking form directly. Make a new one for each new class flyer.</p>
+    <p class="tip">💡 Download the <b>SVG</b> for printing. It stays perfectly sharp at any size. Always test-scan with your phone before printing a batch.</p>
   </section>
   <section class="panel preview">
     <div class="qr-box"><img id="qrImg" alt="QR code preview"></div>
@@ -77,11 +80,19 @@
     { v: "#consult", t: "Private Navigation consultation form", label: "Scan to request a consultation" },
     { v: "#contact", t: "Speaking / inquiry form", label: "Scan to invite me to speak" },
   ];
-  CLASSES.filter((c) => parse(c.date) >= today).forEach((c) => {
+  CLASSES.filter((c) => c.date && parse(c.date) >= today && SERVICES[c.service]).forEach((c) => {
     const d = parse(c.date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
     targets.push({ v: "#book-" + c.id, t: `Book: ${SERVICES[c.service].name} — ${d}`, label: "Scan to register" });
   });
-  $("target").innerHTML = targets.map((x, i) => `<option value="${i}">${x.t}</option>`).join("");
+  // Opened from Owner Login's "QR Code" button: ?target=book-<class id>
+  const want = new URLSearchParams(location.search).get("target");
+  let pick = 0;
+  if (want) {
+    pick = targets.findIndex((x) => x.v === "#" + want);
+    if (pick < 0) { targets.push({ v: "#" + want, t: "This class (save it in Owner Login first)", label: "Scan to register" }); pick = targets.length - 1; }
+  }
+  $("target").innerHTML = targets.map((x, i) => `<option value="${i}">${x.t.replace(/</g, "&lt;")}</option>`).join("");
+  $("target").value = pick;
 
   let qr;
   function build() {
