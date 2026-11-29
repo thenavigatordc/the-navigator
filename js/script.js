@@ -127,8 +127,33 @@
       extra.map((p) => `<p>${esc(p)}</p>`).join("");
   }
 
-  /* ---------- photo reel ---------- */
+  /* ---------- photo reel: rotates in the big hero photo; the red card behind shows the next one ---------- */
   function renderReel() {
+    const g = DATA.gallery || {};
+    if (g.where === "section" || g.where === "both") renderReelSection();
+    if (g.where === "section") return;
+    const extra = g.show === false ? [] : (g.items || []).filter((x) => x && x.src).map((x) => x.src);
+    const pics = [PHOTOS.hero || $("#heroPhoto").getAttribute("src"), ...extra].filter((v, i, a) => v && a.indexOf(v) === i);
+    if (pics.length < 2) return;
+    pics.forEach((src) => { const im = new Image(); im.src = src; }); // preload
+    const a = $("#heroPhoto"), b = $("#heroPhoto2"), next = $("#heroNext");
+    let idx = 0, showingB = false, timer = null;
+    const setNext = () => { next.style.backgroundImage = `url("${pics[(idx + 1) % pics.length].replace(/"/g, "%22")}")`; next.classList.remove("pop"); void next.offsetWidth; next.classList.add("pop"); };
+    next.hidden = false; setNext();
+    function advance() {
+      idx = (idx + 1) % pics.length;
+      const front = showingB ? a : b;
+      front.src = pics[idx];
+      const show = () => { b.classList.toggle("on", !showingB); showingB = !showingB; setTimeout(setNext, 450); };
+      front.complete ? show() : (front.onload = show);
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const restart = () => { clearInterval(timer); if (!still) timer = setInterval(() => { if (!document.hidden) advance(); }, 5000); };
+    next.addEventListener("click", () => { advance(); restart(); });
+    restart();
+  }
+
+  function renderReelSection() {
     const g = DATA.gallery || {};
     const items = (g.items || []).filter((x) => x && x.src);
     const on = g.show !== false && items.length > 0;
