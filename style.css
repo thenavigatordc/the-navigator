@@ -311,3 +311,17 @@ html,body{overflow-x:clip}
 .svc-thumbs button[aria-pressed=true]{border-color:var(--gold);opacity:1}
 .svc-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .service.has-media .tag{z-index:2}
+
+/* v8: photo reel rotates in the hero photo; the red card behind previews the next photo */
+.hero-photo .hero-alt{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s ease}
+.hero-photo .hero-alt.on{opacity:1}
+#heroPhoto{transition:opacity .9s ease}
+.hero-next{position:absolute;inset:28px -28px -28px 28px;z-index:0;border:0;padding:0;cursor:pointer;border-radius:var(--radius);
+  background-color:var(--red);background-size:cover;background-position:50% 20%;box-shadow:var(--shadow);
+  transition:transform .5s ease,filter .5s ease;filter:saturate(.9)}
+.hero-next::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(181,18,27,.35),rgba(181,18,27,.05));transition:opacity .4s}
+.hero-next:hover{transform:translate(6px,6px)}
+.hero-next:hover::after{opacity:.4}
+.hero-next.pop{animation:nextPop .6s ease}
+@keyframes nextPop{0%{transform:translate(-28px,-28px) scale(.96);opacity:.2}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-photo .hero-alt,#heroPhoto{transition:none}.hero-next.pop{animation:none}}

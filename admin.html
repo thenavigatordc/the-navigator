@@ -323,11 +323,20 @@
       </div>
       <div class="panel">
         <div class="panel-head">
-          <div><h2>Photo Reel</h2><p class="muted small">A slideshow of your classes and events. It shows on your website once you add photos. Photos play in this order.</p></div>
+          <div><h2>Photo Reel</h2><p class="muted small">Photos of your classes and events. Show them rotating in the big photo at the top of your website (the red card behind it previews the next photo), in their own Photos section, or both. They play in this order.</p></div>
           <label class="btn btn-yellow">+ Add Photos<input type="file" accept="image/*" multiple id="reelAdd" class="hidden"></label>
         </div>
         <label class="check"><input type="checkbox" id="reelShow"> Show the photo reel on my website</label>
-        <label class="f">Title above the reel <span class="hint">Optional</span><input id="reelTitleIn" placeholder="Moments from my classes &amp; events"></label>
+        <div class="grid2">
+          <label class="f">Where should these photos show?
+            <select id="reelWhere">
+              <option value="hero">In the big photo at the top (rotating)</option>
+              <option value="section">In their own Photos section</option>
+              <option value="both">Both places</option>
+            </select>
+          </label>
+          <label class="f" id="reelTitleWrap">Title above the Photos section <span class="hint">Optional</span><input id="reelTitleIn" placeholder="Moments from my classes &amp; events"></label>
+        </div>
         <div id="reelList"></div>
       </div>
     </section>
@@ -816,6 +825,8 @@
     const g = gal(); g.items ||= [];
     $("#reelShow").checked = g.show !== false;
     $("#reelTitleIn").value = g.title || "";
+    $("#reelWhere").value = g.where || "hero";
+    $("#reelTitleWrap").classList.toggle("hidden", (g.where || "hero") === "hero");
     const n = g.items.length;
     $("#reelList").innerHTML = n ? `<div class="reel-grid">${g.items.map((x, i) => `
       <div class="reel-item" data-r="${i}">
@@ -833,6 +844,7 @@
   }
   $("#reelShow").addEventListener("change", (e) => { gal().show = e.target.checked; updateDirty(); });
   $("#reelTitleIn").addEventListener("input", (e) => { gal().title = e.target.value; updateDirty(); });
+  $("#reelWhere").addEventListener("change", (e) => { gal().where = e.target.value; $("#reelTitleWrap").classList.toggle("hidden", e.target.value === "hero"); updateDirty(); });
   $("#reelAdd").addEventListener("change", async (e) => {
     const files = [...e.target.files]; e.target.value = "";
     let added = 0;
