@@ -119,6 +119,10 @@
     .guide-qr img{width:200px;height:200px;border:6px solid var(--yellow);border-radius:12px;background:#fff;padding:6px;image-rendering:pixelated}
     .guide-qr ul{padding-left:1.1em;margin:.4em 0 1em}
     .ask.wide{width:min(640px,100%)}
+    .svc-photos{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px}
+    .svc-ph{width:130px;display:flex;flex-direction:column;gap:6px}
+    .svc-ph img{width:130px;height:130px;object-fit:cover;border-radius:10px;border:2px solid var(--line);background:#eee}
+    .svc-ph .btn{padding:.35em .5em;font-size:.74rem}
     @media(max-width:700px){.grid2,.grid3,.photos,.guide-qr{grid-template-columns:1fr}.login{padding:24px}.guide-qr img{margin:auto}}
   </style>
 </head>
@@ -716,6 +720,8 @@
           <label class="f">Length or format <input data-bind="services.${k}.length" placeholder="e.g. 2 hours, Digital download"></label>
         </div>
         <label class="f">Description <textarea rows="4" data-bind="services.${k}.description"></textarea></label>
+        <div class="f" style="font-weight:600;font-size:.92rem;margin-bottom:6px">Photos <span class="hint" style="display:inline">Optional, up to 2. The first one shows on the card.</span></div>
+        <div class="svc-photos">${(s.photos || []).map((p, j) => `<div class="svc-ph" data-sph="${j}"><img src="${esc(p._pending || p.src)}" alt="">${p._pending ? '<span class="small" style="color:var(--red);font-weight:700">Not saved yet</span>' : ""}<label class="btn btn-ghost btn-sm">Replace<input type="file" accept="image/*" data-sph-replace class="hidden"></label><button class="btn btn-danger btn-sm" type="button" data-sph-del>Remove</button></div>`).join("")}${(s.photos || []).length < 2 ? `<label class="btn btn-ghost btn-sm">+ Add Photo<input type="file" accept="image/*" data-sph-add class="hidden"></label>` : ""}</div>
         <div class="grid2">
           <label class="f">Square payment link <span class="hint">${kind === "consultation" ? "Optional. Shown to clients after their consultation." : "Where customers pay"}</span><input type="url" data-bind="services.${k}.squareLink" placeholder="https://square.link/u/…"></label>
           <label class="f">Label on the card <span class="hint">Optional, e.g. “Most popular” or “New”</span><input data-bind="services.${k}.badge"></label>
@@ -724,6 +730,29 @@
     }).join("");
     renderBinds();
   }
+
+  // product / service photos (up to 2 each)
+  document.addEventListener("change", async (e) => {
+    const add = e.target.matches("[data-sph-add]"), rep = e.target.matches("[data-sph-replace]");
+    if (!add && !rep) return;
+    const k = e.target.closest("[data-svc]").dataset.svc, f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      const url = await resizeImage(f, 1400), s = data.services[k];
+      s.photos ||= [];
+      if (add) s.photos.push({ src: "", _pending: url });
+      else s.photos[+e.target.closest("[data-sph]").dataset.sph]._pending = url;
+      renderServices(); updateDirty();
+      toast("Photo added. Click Save Changes to publish.");
+    } catch (err) { toast(err.message, true); }
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-sph-del]"); if (!b) return;
+    const k = b.closest("[data-svc]").dataset.svc, j = +b.closest("[data-sph]").dataset.sph;
+    if (!(await ask("Remove this photo?", { ok: "Remove" }))) return;
+    data.services[k].photos.splice(j, 1);
+    if (!data.services[k].photos.length) delete data.services[k].photos;
+    renderServices(); updateDirty();
+  });
 
   function reorderServices(keys) {
     const next = {}; keys.forEach((k) => (next[k] = data.services[k])); data.services = next;
@@ -928,7 +957,7 @@
     const problems = validate();
     if (problems.length) { await ask("Please fix these before saving:\n\n• " + problems.join("\n• "), { cancel: "" }); return; }
     data.classes.forEach((c) => { if (!c.id) c.id = makeId(c); });
-    if (demo) { (data.gallery?.items || []).forEach((it) => { if (it._pending) { it.src = it._pending; delete it._pending; } }); saved = JSON.stringify(data); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); renderReelAdmin(); updateDirty(); toast("Preview mode: looks good! (Nothing was actually saved.)"); return; }
+    if (demo) { [...(data.gallery?.items || []), ...Object.values(data.services).flatMap((s) => s.photos || [])].forEach((it) => { if (it._pending) { it.src = it._pending; delete it._pending; } }); renderServices(); saved = JSON.stringify(data); Object.keys(pendingPhotos).forEach((k) => delete pendingPhotos[k]); renderReelAdmin(); updateDirty(); toast("Preview mode: looks good! (Nothing was actually saved.)"); return; }
 
     const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
     try {
@@ -948,6 +977,16 @@
         await gh(filePath(path), { method: "PUT", body: JSON.stringify({ message: "Add photo reel picture (site editor)", content: it._pending.split(",")[1] }) });
         it.src = path; delete it._pending;
       }
+      // 1c) upload new or replaced product / service photos
+      for (const [k, s] of Object.entries(data.services)) {
+        for (let n = 0; n < (s.photos || []).length; n++) {
+          const p = s.photos[n]; if (!p._pending) continue;
+          btn.textContent = "Uploading photos…";
+          const path = `images/products/${k}-${Date.now()}-${n}.jpg`;
+          await gh(filePath(path), { method: "PUT", body: JSON.stringify({ message: "Add product photo (site editor)", content: p._pending.split(",")[1] }) });
+          p.src = path; delete p._pending;
+        }
+      }
       btn.textContent = "Saving…";
       // 2) save content
       const res = await gh(filePath(DATA_PATH), {
@@ -955,7 +994,7 @@
         body: JSON.stringify({ message: "Update website content (site editor)", content: b64encode(JSON.stringify(data, null, 2) + "\n"), sha }),
       });
       sha = res.content.sha; saved = JSON.stringify(data);
-      renderPhotos(); renderReelAdmin(); updateDirty();
+      renderPhotos(); renderReelAdmin(); renderServices(); updateDirty();
       toast("Saved! The website will update in about a minute.");
     } catch (err) {
       console.error(err);

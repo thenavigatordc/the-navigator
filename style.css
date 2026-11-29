@@ -301,3 +301,13 @@ p{margin:0 0 1em}
 
 .nav a{white-space:nowrap}
 html,body{overflow-x:clip}
+
+/* v7: product / service photos */
+.service.has-media{padding-top:0;overflow:visible}
+.svc-media{position:relative;margin:0 -28px 1.4rem;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;background:var(--tint)}
+.svc-media > img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.svc-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+.svc-thumbs button{width:48px;height:48px;padding:0;border:2px solid #fff;border-radius:6px;overflow:hidden;cursor:pointer;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.75}
+.svc-thumbs button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+.svc-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.service.has-media .tag{z-index:2}
